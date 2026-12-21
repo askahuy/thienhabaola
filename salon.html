@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THIÊN HÀ BAO LA — Nhà Hát Vòm DOME 360° &amp; Đêm Nhạc Doanh Nghiệp</title>
+  <meta name="description" content="Mô hình Private Music Show (Buy-Out Show) trong không gian vòm cầu DOME 360° đường kính 35m dành riêng cho doanh nghiệp, đối tác và khách hàng VIP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #12100f;
+      --surface: #1a1716;
+      --surface-elevated: #221e1c;
+      --surface-card: #1d1917;
+      --ink: #f6f2eb;
+      --ink-muted: #c2b9ad;
+      --gold: #d9b67e;
+      --gold-soft: rgba(217, 182, 126, 0.14);
+      --crimson: #9e1f24;
+      --crimson-hover: #b6262c;
+      --line: rgba(217, 182, 126, 0.18);
+      --line-strong: rgba(217, 182, 126, 0.36);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --wrap: 1220px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: #12100f;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #12100f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a332e;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--gold);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wrap {
+      width: min(var(--wrap), calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ================= HEADER 2 TẦNG ================= */
+    .utility-bar {
+      background: #0d0b0a;
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .utility-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 42px;
+      padding: 6px 0;
+    }
+    .utility-contacts {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .utility-contacts a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s var(--ease);
+    }
+    .utility-contacts a:hover {
+      color: var(--gold);
+    }
+    .utility-center {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .utility-cta {
+      background: var(--crimson);
+      color: #ffffff;
+      border: 1px solid var(--crimson);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.2s var(--ease);
+    }
+    .utility-cta:hover {
+      background: var(--crimson-hover);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(24, 21, 20, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 70px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .brand-logo img {
+      height: 36px;
+      width: auto;
+    }
+    .brand-note {
+      border-left: 1px solid var(--line-strong);
+      padding-left: 14px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .main-nav a {
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 10px 2px;
+      position: relative;
+      transition: color 0.2s var(--ease);
+    }
+    .main-nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s var(--ease);
+    }
+    .main-nav a:hover {
+      color: var(--gold);
+    }
+    .main-nav a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* ================= HERO BANNER ================= */
+    .hero-banner {
+      position: relative;
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      background: #141110;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      opacity: 0.42;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(18, 16, 15, 0.94) 0%, rgba(18, 16, 15, 0.78) 52%, rgba(18, 16, 15, 0.88) 100%),
+        linear-gradient(180deg, rgba(18, 16, 15, 0.3) 0%, rgba(18, 16, 15, 0.92) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 64px 0;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 48px;
+      align-items: end;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(42px, 5vw, 66px);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--gold);
+    }
+    .hero-lead {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 56ch;
+      line-height: 1.7;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-left: 28px;
+      border-left: 1px solid var(--line-strong);
+    }
+    .hero-partner-line {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .metric-lbl {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn-crimson, .btn-outline, .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+    .btn-crimson {
+      background: var(--crimson);
+      border: 1px solid var(--crimson);
+      color: #ffffff;
+    }
+    .btn-crimson:hover {
+      background: var(--crimson-hover);
+      border-color: var(--crimson-hover);
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .btn-gold {
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: #12100f;
+    }
+    .btn-gold:hover {
+      background: #e4c796;
+      border-color: #e4c796;
+      transform: translateY(-1px);
+    }
+
+    /* ================= FILTER & SEARCH BAR ================= */
+    .filter-band {
+      background: linear-gradient(180deg, rgba(158, 31, 36, 0.14) 0%, rgba(26, 23, 22, 0.98) 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 26px 0;
+    }
+    .filter-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 380px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px 10px 42px;
+      background: #141110;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      transition: border-color 0.2s var(--ease);
+    }
+    .search-box input::placeholder {
+      color: #8f867c;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      min-height: 40px;
+      padding: 8px 15px;
+      background: #171413;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s var(--ease);
+    }
+    .filter-chip:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+    .filter-chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #12100f;
+      font-weight: 600;
+    }
+
+    /* ================= SECTION COMMON ================= */
+    .section-block {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 34px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 3.4vw, 44px);
+      font-weight: 600;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 58ch;
+      margin-top: 8px;
+    }
+    .result-count {
+      font-size: 13.5px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* ================= 2-COLUMN REPERTOIRE CARDS ================= */
+    .repertoire-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .show-card {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      background: var(--surface-card);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      overflow: hidden;
+      transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .show-card:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+    .card-poster {
+      position: relative;
+      background: #0f0d0c;
+      min-height: 275px;
+      overflow: hidden;
+    }
+    .card-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s var(--ease);
+    }
+    .show-card:hover .card-poster img {
+      transform: scale(1.03);
+    }
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      background: rgba(18, 16, 15, 0.92);
+      border-top: 1px solid var(--gold);
+      border-right: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .card-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-title {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .card-desc {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .card-actions .btn-outline,
+    .card-actions .btn-crimson {
+      flex: 1 1 130px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+    .empty-state.visible {
+      display: block;
+    }
+    .empty-state h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .empty-state p {
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ================= SEATMAP & ARCHITECTURAL SECTION ================= */
+    .dome-section {
+      background: var(--surface);
+    }
+    .dome-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .seat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .seat-tab {
+      text-align: left;
+      padding: 14px 16px;
+      min-height: 68px;
+      background: #141110;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      transition: all 0.2s var(--ease);
+    }
+    .seat-tab:hover {
+      border-color: var(--gold);
+    }
+    .seat-tab.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    .seat-tab strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .seat-tab span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .seat-panel {
+      background: #141110;
+      border: 1px solid var(--line);
+      padding: 26px;
+      border-radius: 3px;
+    }
+    .seat-panel h3 {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .seat-panel p {
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+    .seat-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 20px;
+      padding: 16px 0;
+      margin-bottom: 20px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+    .seat-specs strong {
+      display: block;
+      color: var(--gold);
+      font-weight: 500;
+      font-size: 12.5px;
+      margin-bottom: 2px;
+    }
+
+    .seat-visual-box {
+      background: #12100f;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .seat-visual-frame {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 800 / 738;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .seat-visual-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .blueprint-toggle {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ================= 5-STEP PROCESS ================= */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    .process-step {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 22px 18px;
+      border-radius: 3px;
+    }
+    .process-step h3 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .process-step p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      background: #0d0b0a;
+      padding: 56px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr 1.1fr;
+      gap: 36px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--line);
+    }
+    .footer-brand img {
+      height: 40px;
+      width: auto;
+      margin-bottom: 16px;
+    }
+    .footer-brand p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 34ch;
+    }
+    .footer-col h4 {
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #8f867c;
+    }
+
+    /* ================= MODAL DETAIL & BOOKING ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 8, 8, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-dialog {
+      width: min(1040px, 100%);
+      max-height: 90vh;
+      background: #181514;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 18px 26px;
+      border-bottom: 1px solid var(--line);
+      background: #12100f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .modal-header h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .modal-body {
+      padding: 26px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 28px;
+    }
+    .modal-info h3 {
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .modal-info p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    .privilege-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .privilege-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+    .privilege-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+    }
+
+    .modal-seat-box {
+      background: #12100f;
+      border: 1px solid var(--line);
+      padding: 16px;
+      border-radius: 2px;
+    }
+    .modal-seat-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .modal-seat-pill {
+      min-height: 38px;
+      padding: 6px 12px;
+      background: #1a1716;
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 2px;
+    }
+    .modal-seat-pill.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #12100f;
+      font-weight: 600;
+    }
+    .modal-seat-preview {
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .modal-seat-preview img {
+      width: 124px;
+      height: 114px;
+      object-fit: contain;
+    }
+    .modal-seat-preview h4 {
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .modal-seat-preview p {
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    /* Form */
+    .booking-form-card {
+      background: #141110;
+      border: 1px solid var(--line);
+      padding: 22px;
+      border-radius: 2px;
+    }
+    .booking-form-card h3 {
+      font-family: var(--serif);
+      font-size: 24px;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+    .form-row {
+      margin-bottom: 14px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-row label {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .form-row input,
+    .form-row select,
+    .form-row textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      background: #1d1917;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+    }
+    .form-row textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .form-row input:focus,
+    .form-row select:focus,
+    .form-row textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .field-error {
+      display: none;
+      color: #f28b82;
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+    .form-row.invalid input {
+      border-color: #f28b82;
+    }
+    .form-row.invalid .field-error {
+      display: block;
+    }
+
+    .form-success {
+      display: none;
+      padding: 20px;
+      background: rgba(217, 182, 126, 0.08);
+      border: 1px solid var(--gold);
+      border-radius: 2px;
+    }
+    .form-success.visible {
+      display: block;
+    }
+    .form-success h4 {
+      font-family: var(--serif);
+      font-size: 24px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .form-success p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+    .success-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1080px) {
+      .repertoire-grid {
+        grid-template-columns: 1fr;
+      }
+      .dome-showcase {
+        grid-template-columns: 1fr;
+      }
+      .process-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .utility-center {
+        display: none;
+      }
+      .brand-note {
+        display: none;
+      }
+      .main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #181514;
+        border-bottom: 1px solid var(--line-strong);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px 24px 16px;
+      }
+      .main-nav.open {
+        display: flex;
+      }
+      .main-nav a {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 44px 0;
+      }
+      .hero-right {
+        padding-left: 0;
+        border-left: none;
+        padding-top: 20px;
+        border-top: 1px solid var(--line-strong);
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        width: calc(100% - 32px);
+      }
+      .hide-xs {
+        display: none;
+      }
+      .utility-cta {
+        white-space: nowrap;
+        padding: 6px 10px;
+      }
+      .utility-contacts {
+        gap: 10px;
+        font-size: 12px;
+      }
+      .utility-contacts a:last-child {
+        display: none;
+      }
+      .hero-metrics {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .show-card {
+        grid-template-columns: 1fr;
+      }
+      .card-poster {
+        min-height: 210px;
+        max-height: 240px;
+      }
+      .card-body {
+        padding: 18px;
+      }
+      .seat-tabs {
+        grid-template-columns: 1fr;
+      }
+      .seat-specs {
+        grid-template-columns: 1fr;
+      }
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .modal-seat-preview {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .modal-seat-preview img {
+        margin-inline: auto;
+      }
+      .hero-actions .btn-crimson,
+      .hero-actions .btn-outline {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TẦNG TIỆN ÍCH TRÊN CÙNG -->
+  <div class="utility-bar">
+    <div class="wrap utility-inner">
+      <div class="utility-contacts">
+        <a href="tel:0902088246" class="tabular">Hotline<span class="hide-xs"> tư vấn</span>: <strong>0902.088.246</strong><span class="hide-xs"> (Ms. Cung Cẩm Tú)</span></a>
+        <a href="mailto:ptkd.thienhabaola@gmail.com">Email: ptkd.thienhabaola@gmail.com</a>
+      </div>
+      <div class="utility-center">Nhà hát vòm DOME 360° • Private Music Show</div>
+      <button type="button" class="utility-cta" id="topBookBtn">Đặt lịch tư vấn</button>
+    </div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG CHÍNH -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#top" class="brand-logo" aria-label="Trang chủ Thiên Hà Bao La">
+        <img src="assets/logo.webp" alt="Thiên Hà Bao La" />
+        <span class="brand-note">Hồ sơ chương trình doanh nghiệp</span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Điều hướng chính">
+        <a href="#danh-muc">Chương trình Show</a>
+        <a href="#so-do-vom">Sơ đồ Vòm 360°</a>
+        <a href="#quy-trinh">Quy trình tổ chức</a>
+        <a href="#lien-he">Liên hệ</a>
+      </nav>
+
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mainNav">
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- BANNER SÂN KHẤU CHÍNH -->
+    <section class="hero-banner">
+      <img src="assets/dome-led-wide.webp" alt="Sân khấu vòm cầu LED 360° Thiên Hà Bao La" class="hero-bg" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="wrap hero-content">
+        <div>
+          <h1 class="hero-title">
+            Thiên Hà Bao La — <em>Đêm Nhạc Doanh Nghiệp Độc Bản</em>
+          </h1>
+          <p class="hero-lead">
+            Mô hình Private Music Show (Buy-Out Show) trong không gian vòm cầu LED 360°. Doanh nghiệp sở hữu trọn vẹn một chương trình nghệ thuật được thiết kế riêng từ kịch bản, hình ảnh thương hiệu đến trải nghiệm đón tiếp khách hàng và đối tác.
+          </p>
+        </div>
+
+        <div class="hero-right">
+          <div class="hero-partner-line">Nhãn hàng × Nghệ sĩ × Khán giả</div>
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-val tabular">Ø35m × 17.5m</div>
+              <div class="metric-lbl">Vòm cầu 360° đa giác quan</div>
+            </div>
+            <div>
+              <div class="metric-val tabular">848 – 1.700</div>
+              <div class="metric-lbl">Quy mô khách mời linh hoạt</div>
+            </div>
+            <div>
+              <div class="metric-val tabular">8 Cổng VIP</div>
+              <div class="metric-lbl">Đón khách độc lập mượt mà</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a href="#danh-muc" class="btn-outline">Xem danh mục chương trình</a>
+            <button type="button" class="btn-crimson" id="heroBookBtn">Đặt lịch tư vấn Show</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THANH TÌM KIẾM & BỘ LỌC QUY MÔ -->
+    <section class="filter-band" aria-label="Tìm kiếm và lọc chương trình">
+      <div class="wrap filter-layout">
+        <div class="search-box">
+          <label for="searchInput" class="sr-only">Tìm kiếm gói chương trình</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="search" id="searchInput" placeholder="Tìm theo tên sự kiện, dòng nhạc, mục tiêu..." />
+        </div>
+
+        <div class="filter-chips" role="group" aria-label="Lọc theo cấu hình quy mô">
+          <button type="button" class="filter-chip active" data-filter="all">Tất cả chương trình</button>
+          <button type="button" class="filter-chip" data-filter="seated">848 Khách • Seated</button>
+          <button type="button" class="filter-chip" data-filter="hybrid">1.200 Khách • Hybrid</button>
+          <button type="button" class="filter-chip" data-filter="standing">1.700 Khách • Standing</button>
+          <button type="button" class="filter-chip" data-filter="infra">Hạ tầng &amp; Vật phẩm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DANH MỤC GÓI CHƯƠNG TRÌNH KIỂU /VO-DIEN -->
+    <section class="section-block" id="danh-muc">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Danh Mục Chương Trình &amp; Giải Pháp Doanh Nghiệp</h2>
+            <p class="section-sub">
+              Mỗi đêm diễn được xây dựng theo đúng tinh thần thương hiệu và tệp khách mời của quý doanh nghiệp.
+            </p>
+          </div>
+          <div class="result-count tabular" id="resultCount">6 chương trình</div>
+        </div>
+
+        <div class="repertoire-grid" id="repertoireGrid"></div>
+
+        <div class="empty-state" id="emptyState">
+          <h3>Chưa tìm thấy chương trình phù hợp</h3>
+          <p>Quý khách vui lòng thử từ khóa khác hoặc xem lại toàn bộ 6 gói giải pháp bên dưới.</p>
+          <button type="button" class="btn-gold" id="resetFilterBtn">Xem tất cả chương trình</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SƠ ĐỒ 3 CẤU HÌNH NHÀ HÁT VÒM DOME 360° -->
+    <section class="section-block dome-section" id="so-do-vom">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Kiến Trúc Vòm DOME 360° &amp; 3 Sơ Đồ Ghế Ngồi</h2>
+            <p class="section-sub">
+              Không gian vòm cầu đường kính 35m, cao 17,5m với 8 cổng đón khách độc lập, tùy biến linh hoạt theo tính chất sự kiện.
+            </p>
+          </div>
+        </div>
+
+        <div class="dome-showcase">
+          <div>
+            <div class="seat-tabs" role="tablist" aria-label="Chọn cấu hình chỗ ngồi DOME 360°">
+              <button type="button" class="seat-tab active" data-seat="seated" role="tab" aria-selected="true">
+                <strong class="tabular">848</strong>
+                <span>Seated • Thưởng thức</span>
+              </button>
+              <button type="button" class="seat-tab" data-seat="hybrid" role="tab" aria-selected="false">
+                <strong class="tabular">1.200</strong>
+                <span>Hybrid • Kết hợp</span>
+              </button>
+              <button type="button" class="seat-tab" data-seat="standing" role="tab" aria-selected="false">
+                <strong class="tabular">1.700</strong>
+                <span>Standing • Bùng nổ</span>
+              </button>
+            </div>
+
+            <div class="seat-panel">
+              <h3 id="seatTitle">Cấu Hình Thưởng Thức — 848 Khách</h3>
+              <p id="seatDesc">
+                100% vị trí ngồi sang trọng, tầm nhìn mở rộng không bị che chắn. Thiết kế tối ưu cho Hội nghị khách hàng VIP, Đêm tri ân đối tác và các dòng nhạc Acoustic, Ballad, Lofi.
+              </p>
+              <div class="seat-specs">
+                <div>
+                  <strong>Dòng nhạc phù hợp</strong>
+                  <span id="seatMusic">Acoustic, Ballad, Lofi, Giao hưởng</span>
+                </div>
+                <div>
+                  <strong>Cửa đón khách</strong>
+                  <span>8 cổng độc lập chống ùn tắc</span>
+                </div>
+                <div>
+                  <strong>Kích thước nhà hát vòm</strong>
+                  <span class="tabular">Đường kính 35m × Cao 17,5m</span>
+                </div>
+                <div>
+                  <strong>Tùy biến thương hiệu</strong>
+                  <span>Visual vòm 360°, Booth VIP, Quà tặng</span>
+                </div>
+              </div>
+              <button type="button" class="btn-crimson" id="seatBookBtn">Tư vấn với cấu hình này</button>
+            </div>
+          </div>
+
+          <div class="seat-visual-box">
+            <div class="seat-visual-frame">
+              <img id="seatVisualImg" src="assets/layout-seated.webp" alt="Sơ đồ mặt bằng DOME 360° cấu hình 848 khách" />
+            </div>
+            <div class="blueprint-toggle">
+              <button type="button" class="btn-outline" id="toggleBlueprintBtn">Xem mặt cắt kỹ thuật (35m × 17,5m)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUY TRÌNH 5 BƯỚC TRIỂN KHAI -->
+    <section class="section-block" id="quy-trinh">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Quy Trình 5 Bước Triển Khai Trọn Gói</h2>
+            <p class="section-sub">
+              Doanh nghiệp lựa chọn mục tiêu và khách mời; Thiên Hà Bao La đảm nhiệm toàn bộ kịch bản, nghệ sĩ, visual 3D và vận hành đêm diễn.
+            </p>
+          </div>
+        </div>
+
+        <div class="process-grid">
+          <div class="process-step">
+            <h3>1. Chọn Nghệ Sĩ</h3>
+            <p>Đề xuất nghệ sĩ phù hợp tệp khách mời và màu sắc thương hiệu — từ Ballad, Acoustic đến EDM.</p>
+          </div>
+          <div class="process-step">
+            <h3>2. Chọn Khách Mời</h3>
+            <p>Doanh nghiệp chủ động danh sách khách hàng trọng yếu, đối tác chiến lược hoặc cán bộ nhân viên.</p>
+          </div>
+          <div class="process-step">
+            <h3>3. Thiết Kế Riêng</h3>
+            <p>Tích hợp thông điệp thương hiệu vào mọi điểm chạm: visual vòm trời, kịch bản tương tác và quà tặng.</p>
+          </div>
+          <div class="process-step">
+            <h3>4. Sản Xuất &amp; Dàn Dựng</h3>
+            <p>Triển khai âm thanh, ánh sáng, 3D mapping và sân khấu trọn gói với tiêu chuẩn nhà hát.</p>
+          </div>
+          <div class="process-step">
+            <h3>5. Đêm Diễn DOME 360°</h3>
+            <p>Vận hành 8 cổng đón khách, trải nghiệm đa giác quan trước – trong – sau đêm nhạc và hậu kỳ truyền thông.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER 4 CỘT -->
+  <footer class="site-footer" id="lien-he">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/logo.webp" alt="Thiên Hà Bao La" />
+          <p>
+            Không gian nghệ thuật DOME 360° chỉn chu và độc bản dành riêng cho các đêm nhạc tri ân, hội nghị và sự kiện thương hiệu doanh nghiệp.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Điều hướng</h4>
+          <ul class="footer-links">
+            <li><a href="#danh-muc">Chương trình Show</a></li>
+            <li><a href="#so-do-vom">Sơ đồ Vòm 360°</a></li>
+            <li><a href="#quy-trinh">Quy trình tổ chức</a></li>
+            <li><a href="javascript:void(0)" id="footerBookLink">Đăng ký tư vấn</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Liên hệ đặt Show</h4>
+          <ul class="footer-links">
+            <li>Phụ trách: <strong style="color: var(--ink);">Ms. Cung Cẩm Tú</strong></li>
+            <li>Điện thoại: <a href="tel:0902088246" class="tabular" style="color: var(--gold);">0902.088.246</a></li>
+            <li>Email: <a href="mailto:ptkd.thienhabaola@gmail.com">ptkd.thienhabaola@gmail.com</a></li>
+            <li>Kênh chính thức: @thienhabaola</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Thông số DOME 360°</h4>
+          <ul class="footer-links tabular">
+            <li>Kích thước vòm: Ø35m × Cao 17,5m</li>
+            <li>Sức chứa: 848 / 1.200 / 1.700 khách</li>
+            <li>Hạ tầng đón khách: 8 cổng độc lập</li>
+            <li>Đại sứ đồng hành: DOMI &amp; Merch custom</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Thiên Hà Bao La — Private Music Show DOME 360°.</span>
+        <span>Hồ sơ giới thiệu dành cho Đối tác &amp; Doanh nghiệp.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL CHI TIẾT GÓI SHOW, SƠ ĐỒ & FORM TƯ VẤN -->
+  <div class="modal-backdrop" id="showModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Chi tiết chương trình</h2>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng cửa sổ">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-info">
+          <h3>Nội dung &amp; Đặc quyền bao gồm</h3>
+          <p id="modalSummary"></p>
+          <ul class="privilege-list" id="modalPrivileges"></ul>
+
+          <div class="modal-seat-box">
+            <div class="modal-seat-pills" role="group" aria-label="Chọn sơ đồ ghế trong hộp thoại">
+              <button type="button" class="modal-seat-pill active" data-modal-seat="seated">848 Seated</button>
+              <button type="button" class="modal-seat-pill" data-modal-seat="hybrid">1.200 Hybrid</button>
+              <button type="button" class="modal-seat-pill" data-modal-seat="standing">1.700 Standing</button>
+            </div>
+            <div class="modal-seat-preview">
+              <img id="modalSeatImg" src="assets/layout-seated.webp" alt="Sơ đồ ghế ngồi DOME 360°" />
+              <div>
+                <h4 id="modalSeatTitle">Cấu hình 848 Khách (Seated)</h4>
+                <p id="modalSeatDesc"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-form-card">
+          <h3>Đăng Ký Tư Vấn &amp; Giữ Lịch Show</h3>
+          <form id="bookingForm" novalidate>
+            <div class="form-row" id="rowCompany">
+              <label for="fCompany">Tên Doanh nghiệp / Tổ chức *</label>
+              <input type="text" id="fCompany" name="company" placeholder="Ví dụ: Công ty Cổ phần ABC" required />
+              <span class="field-error">Vui lòng nhập tên doanh nghiệp hoặc tổ chức.</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row" id="rowName">
+                <label for="fName">Họ tên người liên hệ *</label>
+                <input type="text" id="fName" name="name" placeholder="Họ và tên" required />
+                <span class="field-error">Vui lòng nhập họ tên.</span>
+              </div>
+              <div class="form-row" id="rowPhone">
+                <label for="fPhone">Số điện thoại *</label>
+                <input type="tel" id="fPhone" name="phone" placeholder="09xx xxx xxx" required />
+                <span class="field-error">Vui lòng nhập số điện thoại hợp lệ.</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row" id="rowEmail">
+                <label for="fEmail">Email liên hệ *</label>
+                <input type="email" id="fEmail" name="email" placeholder="ten@congty.vn" required />
+                <span class="field-error">Vui lòng nhập email hợp lệ.</span>
+              </div>
+              <div class="form-row">
+                <label for="fLayout">Cấu hình DOME dự kiến</label>
+                <select id="fLayout" name="layout">
+                  <option value="seated">848 Khách (Seated)</option>
+                  <option value="hybrid">1.200 Khách (Hybrid)</option>
+                  <option value="standing">1.700 Khách (Standing)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="fNotes">Ghi chú thời gian dự kiến &amp; nghệ sĩ mong muốn</label>
+              <textarea id="fNotes" name="notes" placeholder="Ví dụ: Dự kiến tháng 12, dòng nhạc Acoustic / Pop..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-crimson" style="width: 100%;">Gửi yêu cầu tư vấn</button>
+          </form>
+
+          <div class="form-success" id="formSuccess">
+            <h4>Đã ghi nhận thông tin tư vấn</h4>
+            <p id="successText"></p>
+            <div class="success-actions">
+              <a href="#" class="btn-gold" id="mailtoSendLink">Mở Email gửi ngay tới Ban Tổ Chức</a>
+              <a href="tel:0902088246" class="btn-outline">Gọi trực tiếp Ms. Cung Cẩm Tú — 0902.088.246</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SEAT_CONFIGS = {
+      seated: {
+        title: 'Cấu Hình Thưởng Thức — 848 Khách',
+        shortTitle: 'Cấu hình 848 Khách (Seated)',
+        desc: '100% vị trí ngồi sang trọng, tầm nhìn mở rộng không bị che chắn. Thiết kế tối ưu cho Hội nghị khách hàng VIP, Đêm tri ân đối tác và các dòng nhạc Acoustic, Ballad, Lofi.',
+        music: 'Acoustic, Ballad, Lofi, Giao hưởng',
+        img: 'assets/layout-seated.webp'
+      },
+      hybrid: {
+        title: 'Cấu Hình Kết Hợp — 1.200 Khách',
+        shortTitle: 'Cấu hình 1.200 Khách (Hybrid)',
+        desc: 'Kết hợp khu vực đứng Fanzone gần sân khấu và khán đài ngồi bao quanh. Phù hợp Brand Event, Lễ kỷ niệm cột mốc doanh nghiệp và ra mắt sản phẩm mới.',
+        music: 'Pop, R&B, Live Band kết hợp tương tác',
+        img: 'assets/layout-hybrid.webp'
+      },
+      standing: {
+        title: 'Cấu Hình Bùng Nổ — 1.700 Khách',
+        shortTitle: 'Cấu hình 1.700 Khách (Standing)',
+        desc: 'Không gian mở 360° tự do di chuyển và hòa nhịp cùng ánh sáng vòm cầu. Lý tưởng cho Year End Party (YEP), Activation thương hiệu và đêm nhạc EDM sôi động.',
+        music: 'Pop-Art, EDM, Hip-hop, DJ Set',
+        img: 'assets/layout-standing.webp'
+      }
+    };
+
+    const SHOW_PACKAGES = [
+      {
+        id: 'vip-gala',
+        title: 'Đêm Nhạc Tri Ân Đối Tác & Khách Hàng VIP',
+        badge: 'Khách hàng VIP',
+        category: 'seated',
+        capacity: '848 khách (Seated)',
+        duration: '120 – 150 phút',
+        music: 'Acoustic / Ballad',
+        img: 'assets/dome-immersive-crowd.webp',
+        desc: 'Không gian gặp gỡ, tri ân và gắn kết khách hàng trọng yếu qua nghệ thuật đa giác quan với 8 cổng đón khách riêng biệt.',
+        summary: 'Thiết kế trọn gói dành riêng cho nhóm khách hàng trọng yếu và đối tác chiến lược. Tối ưu sự riêng tư, trang trọng từ sảnh đón VIP đến trải nghiệm âm thanh vòm 360°.',
+        privileges: [
+          'Cổng đón riêng, khu vực định danh VIP & quà tặng mang dấu ấn thương hiệu',
+          'Kịch bản tương tác 3 chặng: Before The Show — In The Show — Beyond The Show',
+          'Hỗ trợ chiến dịch Top Spender & VIP CRM giữ chân khách hàng lâu dài',
+          'Trọn gói sản xuất visual vòm Ø35m, âm thanh ánh sáng chuẩn nhà hát'
+        ]
+      },
+      {
+        id: 'conference-show',
+        title: 'Hội Nghị Khách Hàng & Concert Thương Hiệu',
+        badge: 'Buy-Out Show',
+        category: 'seated',
+        capacity: '848 – 1.200 khách',
+        duration: 'Nửa ngày + Đêm nhạc',
+        music: 'Ballad / Semi-Classic',
+        img: 'assets/kv-dome-stage.webp',
+        desc: 'Kết hợp phần hội nghị chuyên nghiệp cùng đêm nhạc riêng mang đậm dấu ấn nhận diện của doanh nghiệp trên màn hình vòm 360°.',
+        summary: 'Giải pháp hợp nhất phần chia sẻ chiến lược kinh doanh với một concert nghệ thuật đẳng cấp trong cùng một không gian nhà hát vòm cầu.',
+        privileges: [
+          'Trình chiếu Key Visual & câu chuyện thương hiệu phủ kín trần LED vòm 360°',
+          'Chuyển đổi mượt mà từ cấu hình Hội nghị sang Đêm nhạc thưởng thức',
+          'Hoạt động tương tác trực tiếp: gửi lời nhắn lên vòm trời, bình chọn bài hát',
+          'Đội ngũ vận hành và điều phối khách mời chuyên nghiệp tại 8 cửa vào'
+        ]
+      },
+      {
+        id: 'brand-milestone',
+        title: 'Brand Event — Kỷ Niệm Cột Mốc & Ra Mắt Thương Hiệu',
+        badge: 'Thiết kế riêng',
+        category: 'hybrid',
+        capacity: '1.200 khách (Hybrid)',
+        duration: '150 phút',
+        music: 'Pop / Live Band',
+        img: 'assets/dome-interior.webp',
+        desc: 'Đêm sự kiện đánh dấu cột mốc phát triển hoặc ra mắt dòng sản phẩm mới, tạo sóng truyền thông cộng hưởng đa nền tảng.',
+        summary: 'Xóa bỏ khoảng cách giữa sân khấu và khán giả, biến khoảnh khắc công bố thương hiệu thành một trải nghiệm thị giác – âm thanh khó quên.',
+        privileges: [
+          'Truyền thông cộng hưởng giữa Ban Tổ Chức × Nghệ Sĩ × Nhãn Hàng',
+          'Tích hợp Minigame Giveaway & Livestream hậu trường phủ sóng nhận diện số',
+          'Khu vực Fanzone tương tác gần nghệ sĩ kết hợp khán đài ngồi cho khách mời',
+          'Đặc quyền Mystery Box và khoảnh khắc độc bản dành cho khách tham dự'
+        ]
+      },
+      {
+        id: 'year-end-party',
+        title: 'Year End Party — Đại Tiệc Âm Nhạc Cuối Năm',
+        badge: 'Quy mô lớn',
+        category: 'standing',
+        capacity: '1.700 khách (Standing)',
+        duration: '180 phút',
+        music: 'Pop-Art / EDM / Hip-hop',
+        img: 'assets/dome-exterior.webp',
+        desc: 'Đại tiệc âm nhạc cuối năm bùng nổ năng lượng trong không gian mở 360°, quy tụ nghệ sĩ hàng đầu và hệ thống ánh sáng vòm cầu.',
+        summary: 'Thay thế tiệc cuối năm truyền thống bằng một lễ hội âm nhạc nội bộ riêng tư quy mô lên tới 1.700 người tham dự.',
+        privileges: [
+          'Không gian đứng 360° tự do di chuyển, hiệu ứng pháo sáng & ánh sáng đồng bộ',
+          'Kịch bản vinh danh, thử thách nghệ sĩ và giao lưu cuối chương trình',
+          'Hệ thống check-in qua 8 cổng độc lập xử lý lưu lượng lớn nhanh chóng',
+          'Quay dựng recap & tư liệu truyền thông thương hiệu hậu sự kiện'
+        ]
+      },
+      {
+        id: 'internal-gala',
+        title: 'Sự Kiện Nội Bộ & Đêm Vinh Danh CBNV',
+        badge: 'Gắn kết nội bộ',
+        category: 'hybrid',
+        capacity: '848 – 1.200 khách',
+        duration: '150 phút',
+        music: 'Acoustic / Pop',
+        img: 'assets/dome-concept-art.webp',
+        desc: 'Chương trình Gala tổng kết và tôn vinh tập thể cán bộ nhân viên trong không gian nghệ thuật hiện đại, giàu cảm xúc.',
+        summary: 'Biến mỗi thành viên doanh nghiệp thành một "cư dân hành tinh âm nhạc", gia tăng niềm tự hào và sự gắn bó với tổ chức.',
+        privileges: [
+          'Đồng kiến tạo cảm xúc: bình chọn ca khúc và gửi lời chúc trực tiếp lên vòm',
+          'Đặc quyền Soundcheck riêng & Goodbye Stage dành cho các cá nhân xuất sắc',
+          'Lồng ghép khoảnh khắc vinh danh cùng tiết mục biểu diễn của nghệ sĩ khách mời',
+          'Tối ưu chi phí vận hành trọn gói từ kịch bản đến kỹ thuật sân khấu'
+        ]
+      },
+      {
+        id: 'dome-experience',
+        title: 'Hạ Tầng DOME 360°, Đại Sứ DOMI & Bộ Quà Tặng',
+        badge: 'Hạ tầng & Vật phẩm',
+        category: 'infra',
+        capacity: 'Tùy biến theo Show',
+        duration: 'Full-Service',
+        music: 'Đa thể loại',
+        img: 'assets/mic-portal.webp',
+        desc: 'Hệ sinh thái trải nghiệm hoàn chỉnh gồm vòm cầu Ø35m × 17,5m, đại sứ DOMI và bộ vật phẩm quảng bá custom theo từng nghệ sĩ.',
+        summary: 'Các hạng mục đồng bộ giúp doanh nghiệp cá nhân hóa trọn vẹn đêm nhạc và kéo dài dư âm thương hiệu sau khi chương trình khép lại.',
+        privileges: [
+          'Bộ vật phẩm custom theo từng show: Doll DOMI, Lightstick, Bình giữ nhiệt, Khăn, Gối cổ & Card',
+          'Đại sứ DOMI dẫn dắt khán giả xuyên suốt 3 chặng quỹ đạo cảm xúc',
+          'Hạ tầng vòm cầu đường kính 35m, cao 17,5m đáp ứng mọi yêu cầu kỹ thuật',
+          'Tư vấn chiến lược kích cầu doanh số bán lẻ và loyalty từ đặc quyền đêm nhạc'
+        ]
+      }
+    ];
+
+    // Render 6 Show Cards
+    const repertoireGrid = document.getElementById('repertoireGrid');
+    const resultCount = document.getElementById('resultCount');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const filterChips = document.querySelectorAll('.filter-chip');
+    let activeFilter = 'all';
+
+    function renderCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = SHOW_PACKAGES.filter((item) => {
+        const matchFilter = activeFilter === 'all' || item.category === activeFilter;
+        const hay = `${item.title} ${item.desc} ${item.music} ${item.capacity} ${item.badge}`.toLowerCase();
+        const matchQuery = !q || hay.includes(q);
+        return matchFilter && matchQuery;
+      });
+
+      resultCount.textContent = `${filtered.length} chương trình`;
+      emptyState.classList.toggle('visible', filtered.length === 0);
+
+      repertoireGrid.innerHTML = filtered.map((item) => `
+        <article class="show-card">
+          <div class="card-poster">
+            <img src="${item.img}" alt="${item.title}" loading="lazy" />
+            <span class="card-badge">${item.badge}</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">${item.title}</h3>
+              <div class="card-meta tabular">
+                <span>Quy mô: ${item.capacity}</span>
+                <span>•</span>
+                <span>${item.music}</span>
+              </div>
+              <p class="card-desc">${item.desc}</p>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-outline" data-action="detail" data-id="${item.id}">Chi tiết &amp; Sơ đồ</button>
+              <button type="button" class="btn-crimson" data-action="book" data-id="${item.id}">Đặt lịch tư vấn</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderCards();
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        renderCards();
+      });
+    });
+
+    searchInput.addEventListener('input', renderCards);
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      activeFilter = 'all';
+      filterChips.forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));
+      renderCards();
+    });
+
+    // Seatmap Section Interactive Controls
+    let currentSeat = 'seated';
+    let showingBlueprint = false;
+    const seatTabs = document.querySelectorAll('.seat-tab');
+    const seatTitle = document.getElementById('seatTitle');
+    const seatDesc = document.getElementById('seatDesc');
+    const seatMusic = document.getElementById('seatMusic');
+    const seatVisualImg = document.getElementById('seatVisualImg');
+    const toggleBlueprintBtn = document.getElementById('toggleBlueprintBtn');
+
+    function setSectionSeat(key) {
+      currentSeat = key;
+      showingBlueprint = false;
+      const cfg = SEAT_CONFIGS[key];
+      seatTabs.forEach((t) => {
+        const active = t.dataset.seat === key;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      seatTitle.textContent = cfg.title;
+      seatDesc.textContent = cfg.desc;
+      seatMusic.textContent = cfg.music;
+      seatVisualImg.src = cfg.img;
+      seatVisualImg.alt = `Sơ đồ mặt bằng DOME 360° ${cfg.shortTitle}`;
+      toggleBlueprintBtn.textContent = 'Xem mặt cắt kỹ thuật (35m × 17,5m)';
+    }
+
+    seatTabs.forEach((t) => t.addEventListener('click', () => setSectionSeat(t.dataset.seat)));
+    toggleBlueprintBtn.addEventListener('click', () => {
+      showingBlueprint = !showingBlueprint;
+      if (showingBlueprint) {
+        seatVisualImg.src = 'assets/dome-blueprint.webp';
+        seatVisualImg.alt = 'Mặt cắt kỹ thuật DOME 360° đường kính 35m cao 17.5m';
+        toggleBlueprintBtn.textContent = 'Quay lại sơ đồ chỗ ngồi';
+      } else {
+        setSectionSeat(currentSeat);
+      }
+    });
+
+    // Modal Detail, Seatmap & Booking Form
+    const showModal = document.getElementById('showModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSummary = document.getElementById('modalSummary');
+    const modalPrivileges = document.getElementById('modalPrivileges');
+    const modalSeatPills = document.querySelectorAll('.modal-seat-pill');
+    const modalSeatImg = document.getElementById('modalSeatImg');
+    const modalSeatTitle = document.getElementById('modalSeatTitle');
+    const modalSeatDesc = document.getElementById('modalSeatDesc');
+    const fLayout = document.getElementById('fLayout');
+    const bookingForm = document.getElementById('bookingForm');
+    const formSuccess = document.getElementById('formSuccess');
+    const successText = document.getElementById('successText');
+    const mailtoSendLink = document.getElementById('mailtoSendLink');
+    let selectedPackageTitle = SHOW_PACKAGES[0].title;
+
+    function setModalSeat(key) {
+      const cfg = SEAT_CONFIGS[key] || SEAT_CONFIGS.seated;
+      modalSeatPills.forEach((p) => p.classList.toggle('active', p.dataset.modalSeat === key));
+      modalSeatImg.src = cfg.img;
+      modalSeatTitle.textContent = cfg.shortTitle;
+      modalSeatDesc.textContent = cfg.desc;
+      fLayout.value = key;
+    }
+
+    modalSeatPills.forEach((p) => p.addEventListener('click', () => setModalSeat(p.dataset.modalSeat)));
+    fLayout.addEventListener('change', () => setModalSeat(fLayout.value));
+
+    function openModal(pkgId, focusForm = false) {
+      const pkg = SHOW_PACKAGES.find((p) => p.id === pkgId) || SHOW_PACKAGES[0];
+      selectedPackageTitle = pkg.title;
+      modalTitle.textContent = pkg.title;
+      modalSummary.textContent = pkg.summary;
+      modalPrivileges.innerHTML = pkg.privileges.map((line) => `<li>${line}</li>`).join('');
+      const initialSeat = pkg.category === 'infra' ? currentSeat : pkg.category;
+      setModalSeat(initialSeat);
+
+      // Reset form state
+      bookingForm.style.display = 'block';
+      formSuccess.classList.remove('visible');
+      document.querySelectorAll('.form-row.invalid').forEach((r) => r.classList.remove('invalid'));
+
+      showModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (focusForm) {
+        setTimeout(() => document.getElementById('fCompany').focus(), 60);
+      } else {
+        setTimeout(() => document.getElementById('modalCloseBtn').focus(), 60);
+      }
+    }
+
+    function closeModal() {
+      showModal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    repertoireGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      openModal(btn.dataset.id, btn.dataset.action === 'book');
+    });
+
+    document.getElementById('topBookBtn').addEventListener('click', () => openModal('vip-gala', true));
+    document.getElementById('heroBookBtn').addEventListener('click', () => openModal('vip-gala', true));
+    document.getElementById('seatBookBtn').addEventListener('click', () => {
+      openModal('conference-show', true);
+      setModalSeat(currentSeat);
+    });
+    document.getElementById('footerBookLink').addEventListener('click', () => openModal('vip-gala', true));
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    showModal.addEventListener('click', (e) => {
+      if (e.target === showModal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && showModal.classList.contains('open')) closeModal();
+    });
+
+    // Form Validation & Confirmation
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const company = document.getElementById('fCompany');
+      const name = document.getElementById('fName');
+      const phone = document.getElementById('fPhone');
+      const email = document.getElementById('fEmail');
+      const notes = document.getElementById('fNotes');
+
+      const checks = [
+        { row: 'rowCompany', ok: company.value.trim().length >= 2 },
+        { row: 'rowName', ok: name.value.trim().length >= 2 },
+        { row: 'rowPhone', ok: /^[0-9+.\s()-]{8,16}$/.test(phone.value.trim()) },
+        { row: 'rowEmail', ok: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) }
+      ];
+
+      let allOk = true;
+      checks.forEach(({ row, ok }) => {
+        document.getElementById(row).classList.toggle('invalid', !ok);
+        if (!ok) allOk = false;
+      });
+      if (!allOk) return;
+
+      const layoutLabel = SEAT_CONFIGS[fLayout.value]?.shortTitle || fLayout.value;
+      const subject = encodeURIComponent(`[Tư vấn Private Show] ${company.value.trim()} — ${selectedPackageTitle}`);
+      const body = encodeURIComponent(
+        `Kính gửi Ban Tổ Chức Thiên Hà Bao La,\n\n` +
+        `Đơn vị: ${company.value.trim()}\n` +
+        `Người liên hệ: ${name.value.trim()}\n` +
+        `Điện thoại: ${phone.value.trim()}\n` +
+        `Email: ${email.value.trim()}\n` +
+        `Chương trình quan tâm: ${selectedPackageTitle}\n` +
+        `Cấu hình DOME dự kiến: ${layoutLabel}\n` +
+        `Ghi chú thêm: ${notes.value.trim() || '(Không có)'}\n`
+      );
+      mailtoSendLink.href = `mailto:ptkd.thienhabaola@gmail.com?subject=${subject}&body=${body}`;
+      successText.textContent = `Cảm ơn ${name.value.trim()} (${company.value.trim()}). Quý khách có thể bấm nút bên dưới để gửi thông tin đã soạn sẵn tới Ms. Cung Cẩm Tú hoặc gọi trực tiếp.`;
+
+      bookingForm.style.display = 'none';
+      formSuccess.classList.add('visible');
+    });
+
+    // Mobile Navigation Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mainNav = document.getElementById('mainNav');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('open');
+      mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+    mainNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('open');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+</html>
