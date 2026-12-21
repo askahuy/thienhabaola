@@ -538,13 +538,11 @@
         transform: translateY(0);
         border-color: var(--hairline-bright);
         color: var(--text);
-        box-shadow: 0 3px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.65);
       }
       72% {
         transform: translateY(2.5px);
         border-color: var(--accent);
         color: var(--accent);
-        box-shadow: 0 0.5px 0 rgba(232, 201, 155, 0.45), 0 3px 10px rgba(0, 0, 0, 0.7);
       }
     }
     @keyframes qteRing {
@@ -910,6 +908,7 @@
       opacity: 0.25;
     }
     body.in-galaxy #cosmos-bg { opacity: 0.45; }
+    body.tier-low #cosmos-bg { will-change: auto; }
     .vignette {
       position: fixed;
       inset: 0;
@@ -1941,11 +1940,52 @@
     });
 
     // ============================================================================
-    // 2. 5-GALAXY 3D UNIVERSE ENGINE (Three.js)
+    // 2. 5-GALAXY 3D UNIVERSE ENGINE (Three.js + Adaptive 3-Tier Performance)
     // ============================================================================
+    function detectInitialTier() {
+      const qTier = new URLSearchParams(location.search).get('tier');
+      if (qTier === 'low') return 2;
+      if (qTier === 'med') return 1;
+      if (qTier === 'high') return 0;
+
+      let gpuName = '';
+      try {
+        const probe = document.createElement('canvas');
+        probe.width = probe.height = 1;
+        const gl = probe.getContext('webgl', { powerPreference: 'high-performance' }) || probe.getContext('experimental-webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) gpuName = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+          const lose = gl.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+        }
+      } catch (_) {}
+
+      const isDiscreteOrStrong = /NVIDIA|GeForce|RTX|GTX|Radeon RX|Radeon Pro|Apple M\d|Intel.*Arc/i.test(gpuName);
+      const isWeakIGPU = /Intel.*(HD Graphics|UHD Graphics|Iris\(TM\) Graphics [56]|GMA|Celeron|Pentium|Atom)|SwiftShader|llvmpipe|Software|Basic Render|Mali-4|Mali-T|Adreno \(TM\) [345]/i.test(gpuName);
+      if (isWeakIGPU) return 2;
+
+      const isMedIGPU = /Iris\(R\) Xe|Iris\(TM\) Plus|Radeon\(TM\) Graphics|Vega [3678]|Adreno \(TM\) 6[123]/i.test(gpuName);
+      if (isMedIGPU) return 1;
+
+      const cores = navigator.hardwareConcurrency || 8;
+      const mem = navigator.deviceMemory || 8;
+      if (!isDiscreteOrStrong) {
+        if (mem <= 4 && cores <= 4) return 2;
+        if (window.matchMedia('(max-width: 960px)').matches && !/Apple GPU/i.test(gpuName)) return 1;
+        if (cores <= 4) return 1;
+      }
+      return 0;
+    }
+
+    let perfTier = detectInitialTier(); // 0 = HIGH, 1 = MED, 2 = LOW (i5-8U / UHD 620)
+    if (perfTier === 2) document.body.classList.add('tier-low');
+
     const canvas = document.getElementById('webgl');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    const pixelRatio = Math.min(window.devicePixelRatio, 1.5);
+    const useAA = perfTier === 0 || (perfTier === 1 && (window.devicePixelRatio || 1) < 1.5);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: useAA, alpha: true, powerPreference: 'high-performance' });
+    const maxPR = perfTier === 2 ? 1.0 : (perfTier === 1 ? 1.15 : 1.5);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPR);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
 
@@ -2057,7 +2097,8 @@
 
     const galaxyMeshes = [];
     const systems = []; // mỗi thiên hà: { system (vị trí), tilt (nhóm xoay bằng chuột), planet, fx }
-    const PTS_PER_GALAXY = 2400;
+    const PTS_PER_GALAXY = perfTier === 2 ? 1050 : (perfTier === 1 ? 1500 : 2400);
+    const PT_SIZE = perfTier === 2 ? 0.049 : (perfTier === 1 ? 0.046 : 0.042);
 
     GALAXY_DEFS.forEach((def, idx) => {
       const geo = new THREE.BufferGeometry();
@@ -2107,7 +2148,7 @@
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
       const mat = new THREE.PointsMaterial({
-        size: 0.042,
+        size: PT_SIZE,
         map: starTex,
         vertexColors: true,
         transparent: true,
@@ -2157,15 +2198,16 @@
         return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
       }
       float fbm(vec3 p){ float a=0.53, s=0.0; for(int i=0;i<3;i++){ s+=a*snoise(p); p*=2.05; a*=0.5; } return s; }
+      float fbm2(vec3 p){ float s=0.55*snoise(p); p*=2.05; s+=0.28*snoise(p); return s; }
     `;
 
-    const PLANET_VERT = `
+    const PLANET_VERT_HIGH = `
       uniform float uDisp, uScale;
       varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
       void main(){
         vec3 dir = normalize(position);
         float h = uDisp > 0.025 ? fbm(dir * uScale) : snoise(dir * uScale);
-        vec3 p = position + dir * h * uDisp;   // địa hình nổi khối tối ưu GPU
+        vec3 p = position + dir * h * uDisp;
         vObj = dir;
         vec4 w = modelMatrix * vec4(p, 1.0);
         vWorld = w.xyz;
@@ -2173,28 +2215,36 @@
         gl_Position = projectionMatrix * viewMatrix * w;
       }
     `;
-    const PLANET_FRAG = `
+    const PLANET_VERT_LITE = `
+      varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
+      void main(){
+        vec3 dir = normalize(position);
+        vObj = dir;
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vWorld = w.xyz;
+        vN = normalize(mat3(modelMatrix) * dir);
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }
+    `;
+    const PLANET_FRAG_HIGH = `
       uniform vec3 uColA, uColB, uColC, uAtm;
-      uniform float uTime, uScale, uBands, uCracks, uSwirl, uFacet, uSpark;
-      // Venom: uMode +1 = hành tinh mới (chỉ hiện phần đã bị phủ), -1 = hành tinh cũ (chỉ hiện phần chưa bị phủ), 0 = bình thường
+      uniform float uTime, uScale, uBands, uCracks, uSwirl, uSpark;
       uniform float uMode, uLevel, uDir; uniform vec3 uCenter, uSeam;
       varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
       void main(){
-        vec3 nG = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
         float seam = 0.0;
         if (uMode != 0.0) {
-          // Dùng HƯỚNG từ tâm chung (không dùng khoảng cách) để 2 mặt nạ khớp tuyệt đối dù 2 khối khác bán kính
           vec3 rel = normalize(vWorld - uCenter);
           float edge = rel.y * uDir
             + snoise(rel * 1.8 + vec3(0.0, uTime * 0.35, 0.0)) * 0.14
-            + sin(atan(rel.z, rel.x) * 4.0 + uTime * 1.5) * 0.05;   // mép lượn sóng mượt
-          float d = uLevel - edge;                                   // > 0: Venom đã phủ tới
+            + sin(atan(rel.z, rel.x) * 4.0 + uTime * 1.5) * 0.05;
+          float d = uLevel - edge;
           if (uMode * d < 0.0) discard;
-          seam = exp(-abs(d) * 38.0);                                // viền neon mảnh
+          seam = exp(-abs(d) * 38.0);
         }
         vec3 p = normalize(vObj);
         float w = snoise(p * 1.6 + vec3(0.0, uTime * 0.04, 0.0));
-        float ang = uSwirl * (w * 1.4 + p.y * 3.0 + uTime * 0.03);          // xoáy theo vĩ độ
+        float ang = uSwirl * (w * 1.4 + p.y * 3.0 + uTime * 0.03);
         float c = cos(ang), s = sin(ang);
         vec3 q = vec3(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
         float n = fbm(q * uScale * 1.3) * 0.5 + 0.5;
@@ -2202,20 +2252,121 @@
         bands = mix(bands, sin(q.y * 7.0 + n * 3.0) * 0.5 + 0.5, 0.35);
         float t = mix(n, bands, uBands);
         vec3 col = mix(uColA, uColB, smoothstep(0.12, 0.92, t));
-        float crack = pow(1.0 - abs(snoise(q * uScale * 1.6)), 12.0) * uCracks;  // rãnh nham thạch
-        float streak = pow(max(0.0, sin((q.y * 5.0 + n * 4.0) * 3.14159)), 18.0) * uSwirl;
-        vec3 N = normalize(mix(normalize(vN), nG, uFacet));
+        float crack = uCracks > 0.001 ? pow(1.0 - abs(snoise(q * uScale * 1.6)), 12.0) * uCracks : 0.0;
+        float streak = uSwirl > 0.001 ? pow(max(0.0, sin((q.y * 5.0 + n * 4.0) * 3.14159)), 18.0) * uSwirl : 0.0;
+        vec3 N = normalize(vN);
         vec3 L = normalize(vec3(0.6, 0.45, 0.65));
         vec3 V = normalize(cameraPosition - vWorld);
         float diff = max(dot(N, L), 0.0);
-        float wrap = dot(normalize(vN), L) * 0.5 + 0.5;
-        float fres = pow(1.0 - max(dot(normalize(vN), V), 0.0), 2.5);
+        float wrap = dot(N, L) * 0.5 + 0.5;
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
         vec3 lit = col * (0.10 + 1.1 * diff);
         lit += uColC * (crack * 1.6 * (0.75 + 0.25 * sin(uTime * 1.8 + p.x * 6.0)) + streak * 0.9);
-        lit += uColC * pow(max(dot(reflect(-L, N), V), 0.0), mix(18.0, 60.0, uFacet)) * uSpark * 0.9;
+        lit += uColC * pow(max(dot(reflect(-L, N), V), 0.0), 18.0) * uSpark * 0.9;
         lit += uAtm * fres * (0.25 + 0.9 * wrap);
         lit += uSeam * seam * 1.8;
         gl_FragColor = vec4(lit, 1.0);
+      }
+    `;
+    const PLANET_FRAG_MED = `
+      uniform vec3 uColA, uColB, uColC, uAtm;
+      uniform float uTime, uScale, uBands, uCracks, uSwirl, uSpark;
+      uniform float uMode, uLevel, uDir; uniform vec3 uCenter, uSeam;
+      varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
+      void main(){
+        float seam = 0.0;
+        if (uMode != 0.0) {
+          vec3 rel = normalize(vWorld - uCenter);
+          float az = atan(rel.z, rel.x);
+          float edge = rel.y * uDir
+            + sin(az * 3.0 + uTime * 1.6) * 0.08
+            + sin(az * 7.0 - rel.y * 5.0 - uTime * 1.1) * 0.05
+            + cos(rel.x * 5.5 + rel.z * 5.5) * 0.04;
+          float d = uLevel - edge;
+          if (uMode * d < 0.0) discard;
+          seam = exp(-abs(d) * 38.0);
+        }
+        vec3 p = normalize(vObj);
+        float ang = uSwirl * (p.y * 3.0 + uTime * 0.03);
+        float c = cos(ang), s = sin(ang);
+        vec3 q = vec3(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
+        float n = fbm2(q * uScale * 1.3) * 0.5 + 0.5;
+        float bands = sin((q.y + (n - 0.5) * 0.18) * 22.0) * 0.5 + 0.5;
+        bands = mix(bands, sin(q.y * 7.0 + n * 3.0) * 0.5 + 0.5, 0.35);
+        float t = mix(n, bands, uBands);
+        vec3 col = mix(uColA, uColB, smoothstep(0.12, 0.92, t));
+        float streak = uSwirl > 0.001 ? pow(max(0.0, sin((q.y * 5.0 + n * 4.0) * 3.14159)), 18.0) * uSwirl : 0.0;
+        vec3 N = normalize(vN);
+        vec3 L = normalize(vec3(0.6, 0.45, 0.65));
+        vec3 V = normalize(cameraPosition - vWorld);
+        float diff = max(dot(N, L), 0.0);
+        float wrap = dot(N, L) * 0.5 + 0.5;
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+        vec3 lit = col * (0.10 + 1.1 * diff);
+        lit += uColC * (streak * 0.9 + uCracks * 0.4 * pow(n, 4.0));
+        lit += uColC * pow(max(dot(reflect(-L, N), V), 0.0), 18.0) * uSpark * 0.9;
+        lit += uAtm * fres * (0.25 + 0.9 * wrap);
+        lit += uSeam * seam * 1.8;
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `;
+    const PLANET_FRAG_LOW = `
+      uniform sampler2D uBakedMap;
+      uniform vec3 uColC, uAtm, uCenter, uSeam;
+      uniform float uTime, uSpark, uMode, uLevel, uDir;
+      varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
+      void main(){
+        float seam = 0.0;
+        if (uMode != 0.0) {
+          vec3 rel = normalize(vWorld - uCenter);
+          float az = atan(rel.z, rel.x);
+          float edge = rel.y * uDir
+            + sin(az * 3.0 + uTime * 1.6) * 0.08
+            + sin(az * 7.0 - rel.y * 5.0 - uTime * 1.1) * 0.05
+            + cos(rel.x * 5.5 + rel.z * 5.5) * 0.04;
+          float d = uLevel - edge;
+          if (uMode * d < 0.0) discard;
+          seam = exp(-abs(d) * 38.0);
+        }
+        vec3 p = normalize(vObj);
+        vec2 uv = vec2(atan(p.z, p.x) * 0.159154943 + 0.5, asin(clamp(p.y, -1.0, 1.0)) * 0.318309886 + 0.5);
+        vec4 surf = texture2D(uBakedMap, uv);
+        vec3 N = normalize(vN);
+        vec3 L = normalize(vec3(0.6, 0.45, 0.65));
+        vec3 V = normalize(cameraPosition - vWorld);
+        float diff = max(dot(N, L), 0.0);
+        float wrap = dot(N, L) * 0.5 + 0.5;
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+        vec3 lit = surf.rgb * (0.10 + 1.1 * diff);
+        lit += uColC * (surf.a * 2.0 * (0.82 + 0.18 * sin(uTime * 1.8 + p.x * 6.0)));
+        lit += uColC * pow(max(dot(reflect(-L, N), V), 0.0), 18.0) * uSpark * 0.9;
+        lit += uAtm * fres * (0.25 + 0.9 * wrap);
+        lit += uSeam * seam * 1.8;
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `;
+    const BAKE_VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+    const BAKE_FRAG = `
+      uniform vec3 uColA, uColB;
+      uniform float uScale, uBands, uCracks, uSwirl;
+      varying vec2 vUv;
+      void main(){
+        float lon = (vUv.x - 0.5) * 6.283185307;
+        float lat = (vUv.y - 0.5) * 3.141592653;
+        vec3 p = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
+        float w = snoise(p * 1.6);
+        float ang = uSwirl * (w * 1.4 + p.y * 3.0);
+        float c = cos(ang), s = sin(ang);
+        vec3 q = vec3(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
+        float n = fbm(q * uScale * 1.3) * 0.5 + 0.5;
+        float bands = sin((q.y + (n - 0.5) * 0.18) * 22.0) * 0.5 + 0.5;
+        bands = mix(bands, sin(q.y * 7.0 + n * 3.0) * 0.5 + 0.5, 0.35);
+        float t = mix(n, bands, uBands);
+        vec3 col = mix(uColA, uColB, smoothstep(0.12, 0.92, t));
+        float crack = uCracks > 0.001 ? pow(1.0 - abs(snoise(q * uScale * 1.6)), 12.0) * uCracks : 0.0;
+        float streak = uSwirl > 0.001 ? pow(max(0.0, sin((q.y * 5.0 + n * 4.0) * 3.14159)), 18.0) * uSwirl : 0.0;
+        float glow = (crack * 1.6 + streak * 0.9) * 0.5;
+        gl_FragColor = vec4(col, clamp(glow, 0.0, 1.0));
       }
     `;
     const ATM_VERT = `
@@ -2234,6 +2385,17 @@
         float t = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
         float arms = sin(a * 2.0 - log(r) * 9.0 + uTime * 0.9) * 0.5 + 0.5;
         float grain = snoise(vec3(vP * 7.0, uTime * 0.15)) * 0.5 + 0.5;
+        float i = smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.6) * (0.35 + 0.45 * arms + 0.35 * grain);
+        gl_FragColor = vec4(mix(uColB, uColA, pow(t, 0.6)) * i * 1.5, i);
+      }
+    `;
+    const DISC_FRAG_LITE = `
+      uniform float uTime, uIn, uOut; uniform vec3 uColA, uColB; varying vec2 vP;
+      void main(){
+        float r = length(vP), a = atan(vP.y, vP.x);
+        float t = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
+        float arms = sin(a * 2.0 - log(r) * 9.0 + uTime * 0.9) * 0.5 + 0.5;
+        float grain = 0.5 + 0.5 * sin(a * 5.0 + r * 18.0 - uTime * 1.2);
         float i = smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.6) * (0.35 + 0.45 * arms + 0.35 * grain);
         gl_FragColor = vec4(mix(uColB, uColA, pow(t, 0.6)) * i * 1.5, i);
       }
@@ -2273,8 +2435,9 @@
       return texCache[name];
     }
 
+    const RING_SEGS = perfTier === 2 ? 96 : 180;
     function glowRing(radius, color, opacity, tube = 0.005) {
-      return new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6, 180), new THREE.MeshBasicMaterial({ color, opacity, ...ADD }));
+      return new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6, RING_SEGS), new THREE.MeshBasicMaterial({ color, opacity, ...ADD }));
     }
     function glowDot(size, color) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color, ...ADD }));
@@ -2313,10 +2476,10 @@
       (g, R) => {
         const m = new THREE.ShaderMaterial({
           uniforms: { uTime: { value: 0 }, uIn: { value: R * 1.2 }, uOut: { value: R * 2.15 }, uColA: col('#3a0ca3'), uColB: col('#bdfcff') },
-          vertexShader: RING_VERT, fragmentShader: NOISE_GLSL + DISC_FRAG, side: THREE.DoubleSide, ...ADD
+          vertexShader: RING_VERT, fragmentShader: perfTier === 0 ? NOISE_GLSL + DISC_FRAG : DISC_FRAG_LITE, side: THREE.DoubleSide, ...ADD
         });
         timedMats.push(m);
-        const disc = new THREE.Mesh(new THREE.RingGeometry(R * 1.2, R * 2.15, 160, 1), m);
+        const disc = new THREE.Mesh(new THREE.RingGeometry(R * 1.2, R * 2.15, perfTier === 2 ? 84 : 160, 1), m);
         const photon = glowRing(R * 1.08, 0x9ffcff, 0.9, 0.006);
         disc.rotation.x = photon.rotation.x = -Math.PI / 2 + 0.38;
         g.add(disc, photon);
@@ -2365,7 +2528,7 @@
       },
       // 05 OMEGA — hệ vành đai kiểu Sao Thổ (có khe Cassini), nghiêng cả hệ
       (g, R, host) => {
-        const rings = new THREE.Mesh(new THREE.RingGeometry(R * 1.3, R * 2.4, 220, 1), new THREE.ShaderMaterial({
+        const rings = new THREE.Mesh(new THREE.RingGeometry(R * 1.3, R * 2.4, perfTier === 2 ? 96 : 220, 1), new THREE.ShaderMaterial({
           uniforms: { uIn: { value: R * 1.3 }, uOut: { value: R * 2.4 }, uColA: col('#8a5a12'), uColB: col('#fff3b0') },
           vertexShader: RING_VERT, fragmentShader: SATURN_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false
         }));
@@ -2406,25 +2569,36 @@
       return sp;
     }
 
+    function createPlanetMaterial(uniforms, tier) {
+      return new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: tier === 0 ? NOISE_GLSL + PLANET_VERT_HIGH : PLANET_VERT_LITE,
+        fragmentShader: tier === 2 ? PLANET_FRAG_LOW : (tier === 1 ? NOISE_GLSL + PLANET_FRAG_MED : NOISE_GLSL + PLANET_FRAG_HIGH)
+      });
+    }
+
+    const planetUniforms = [];
+    const atmSegs = perfTier === 2 ? [24, 16] : [48, 32];
+
     systems.forEach((sys, idx) => {
       const P = PLANETS[idx];
-      const mat = new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 }, uColA: col(P.colA), uColB: col(P.colB), uColC: col(P.colC), uAtm: col(P.atm),
-          uDisp: { value: P.disp }, uScale: { value: P.scale }, uBands: { value: P.bands }, uCracks: { value: P.cracks },
-          uSwirl: { value: P.swirl }, uFacet: { value: P.facet }, uSpark: { value: P.spark },
-          uMode: { value: 0 }, uLevel: { value: 0 }, uDir: { value: 1 },
-          uCenter: { value: new THREE.Vector3() }, uSeam: col(P.colC)
-        },
-        vertexShader: NOISE_GLSL + PLANET_VERT,
-        fragmentShader: NOISE_GLSL + PLANET_FRAG,
-        extensions: { derivatives: true }
-      });
-      timedMats.push(mat);
+      const uniforms = {
+        uTime: { value: 0 }, uColA: col(P.colA), uColB: col(P.colB), uColC: col(P.colC), uAtm: col(P.atm),
+        uDisp: { value: P.disp }, uScale: { value: P.scale }, uBands: { value: P.bands }, uCracks: { value: P.cracks },
+        uSwirl: { value: P.swirl }, uFacet: { value: P.facet }, uSpark: { value: P.spark },
+        uMode: { value: 0 }, uLevel: { value: 0 }, uDir: { value: 1 },
+        uCenter: { value: new THREE.Vector3() }, uSeam: col(P.colC),
+        uBakedMap: { value: null }
+      };
+      planetUniforms.push(uniforms);
+      timedMats.push({ uniforms });
+
+      const mat = createPlanetMaterial(uniforms, perfTier);
       const g = new THREE.Group();
-      const planet = new THREE.Mesh(new THREE.IcosahedronGeometry(P.r, P.detail), mat);
+      const detail = perfTier === 2 ? 8 : (perfTier === 1 ? 10 : P.detail);
+      const planet = new THREE.Mesh(new THREE.IcosahedronGeometry(P.r, detail), mat);
       planet.userData = { galaxyId: idx };
-      const atm = new THREE.Mesh(new THREE.SphereGeometry(P.r * 1.2, 48, 32), new THREE.ShaderMaterial({
+      const atm = new THREE.Mesh(new THREE.SphereGeometry(P.r * 1.2, atmSegs[0], atmSegs[1]), new THREE.ShaderMaterial({
         uniforms: { uAtm: col(P.atm), uStrength: { value: 1 } }, vertexShader: ATM_VERT, fragmentShader: ATM_FRAG, side: THREE.BackSide, ...ADD
       }));
       const acc = new THREE.Group(); // phụ kiện 3D: co lại / bung nở theo nhịp Venom
@@ -2437,6 +2611,71 @@
       g.traverse((o) => { if (o.material && o.material.transparent) sys.fx.push(o); });
       planetMeshes.push(planet);
     });
+
+    let bakedDone = false;
+    function ensureBakedPlanets() {
+      if (bakedDone) return;
+      bakedDone = true;
+      const bakeScene = new THREE.Scene();
+      const bakeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const quadGeo = new THREE.PlaneGeometry(2, 2);
+      const prevRT = renderer.getRenderTarget();
+      systems.forEach((sys, idx) => {
+        const u = planetUniforms[idx];
+        const rt = new THREE.WebGLRenderTarget(512, 256, {
+          minFilter: THREE.LinearFilter,
+          magFilter: THREE.LinearFilter,
+          wrapS: THREE.RepeatWrapping,
+          wrapT: THREE.ClampToEdgeWrapping,
+          depthBuffer: false,
+          stencilBuffer: false,
+          generateMipmaps: false
+        });
+        const bakeMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uColA: u.uColA, uColB: u.uColB, uScale: u.uScale,
+            uBands: u.uBands, uCracks: u.uCracks, uSwirl: u.uSwirl
+          },
+          vertexShader: BAKE_VERT,
+          fragmentShader: NOISE_GLSL + BAKE_FRAG,
+          depthTest: false,
+          depthWrite: false
+        });
+        const quad = new THREE.Mesh(quadGeo, bakeMat);
+        bakeScene.add(quad);
+        renderer.setRenderTarget(rt);
+        renderer.render(bakeScene, bakeCam);
+        bakeScene.remove(quad);
+        bakeMat.dispose();
+        u.uBakedMap.value = rt.texture;
+      });
+      renderer.setRenderTarget(prevRT);
+      quadGeo.dispose();
+    }
+
+    if (perfTier === 2) ensureBakedPlanets();
+
+    function applyTier(newTier) {
+      if (newTier <= perfTier) return;
+      perfTier = newTier;
+      if (newTier === 2) {
+        ensureBakedPlanets();
+        document.body.classList.add('tier-low');
+        renderer.setPixelRatio(Math.min(pixelRatio, 1.0));
+        galaxyMeshes.forEach((m) => {
+          m.geometry.setDrawRange(0, Math.min(PTS_PER_GALAXY, 1050));
+          m.material.size = 0.049;
+        });
+        bgGeo.setDrawRange(0, Math.min(BG_PTS, 900));
+      } else if (newTier === 1) {
+        renderer.setPixelRatio(Math.min(pixelRatio, 1.15));
+      }
+      systems.forEach((sys, idx) => {
+        const oldMat = sys.planet.material;
+        sys.planet.material = createPlanetMaterial(planetUniforms[idx], newTier);
+        oldMat.dispose();
+      });
+    }
 
     // ---- ART LAYERS: tinh vân nền (giữ lại) + DOMI. Hành tinh 2D cũ đã được thay bằng khối 3D ở trên ----
     // [file, width, aspect(h/w), offset xyz, additive, opacity]
@@ -2487,10 +2726,11 @@
     const constellationLines = new THREE.LineSegments(lineGeo, lineMat);
     universeGroup.add(constellationLines);
 
-    // Deep background starfield (2,500 ambient stars)
+    // Deep background starfield (ambient stars scaled by hardware tier)
+    const BG_PTS = perfTier === 2 ? 900 : (perfTier === 1 ? 1400 : 2500);
     const bgGeo = new THREE.BufferGeometry();
-    const bgPos = new Float32Array(2500 * 3);
-    for (let i = 0; i < 2500 * 3; i++) {
+    const bgPos = new Float32Array(BG_PTS * 3);
+    for (let i = 0; i < BG_PTS * 3; i++) {
       bgPos[i] = (Math.random() - 0.5) * 45;
     }
     bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
@@ -2842,33 +3082,60 @@
     const LABEL_GAP = [1.35, 1.25, 1.5, 1.1, 1.55]; // khoảng hở dưới hành tinh (theo bán kính) cho nhãn
     const cosmosBg = document.getElementById('cosmos-bg');
 
-    // Chạy full 60/120fps mượt mà, nội suy độc lập tốc độ khung hình (exponential damping) để bay vào cực nhanh và không giật
+    // Chạy mượt mà, nội suy độc lập tốc độ khung hình + Smart Frame Pacing (nhường GPU khi cuộn chữ & nghỉ sau 12s)
     let lastFrame = performance.now();
+    let lastActivityAt = lastFrame;
+    let lastConsoleScrollAt = 0;
+    const markActivity = () => { lastActivityAt = performance.now(); };
+    ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'touchmove'].forEach((ev) => {
+      window.addEventListener(ev, markActivity, { passive: true });
+    });
+    consoleScroll.addEventListener('scroll', () => {
+      lastConsoleScrollAt = performance.now();
+      lastActivityAt = lastConsoleScrollAt;
+    }, { passive: true });
+
     const OV_SCALE = 1.45;        // độ phóng hành tinh ở màn chính (toàn cảnh 5 thiên hà) trên máy tính
     const OV_SCALE_MOBILE = 0.78; // điện thoại: hành tinh nhỏ gọn để 5 thiên hà không chồng lên nhau
     const MOBILE_MQ = window.matchMedia('(max-width: 960px)'); // khớp đúng breakpoint CSS
     let ovScale = OV_SCALE;
     const viewOff = { x: 0, y: 0 };
-    // Máy yếu: cứ mỗi 90 khung hình đo một lần; nếu trung bình chậm hơn ~45fps thì hạ độ phân giải (2 nấc)
-    let perfFrames = 0, perfSum = 0, quality = 0;
+    // Máy yếu: đo nhanh trong 36 khung hình (~0.6s) và tự hạ cấp High -> Med -> Low
+    let perfFrames = 0, perfSum = 0, emergencyLowRes = false;
+    let depthDirty = true;
+    let lastLineHash = '';
     const preloaderEl = document.getElementById('preloader');
-    function adaptQuality(dtSec) {
-      if (quality >= 2 || !preloaderEl.classList.contains('done') || document.hidden) return;
+    function adaptQuality(dtSec, isThrottled) {
+      if (isThrottled || !preloaderEl.classList.contains('done') || document.hidden) return;
       perfSum += dtSec;
-      if (++perfFrames < 90) return;
-      if (perfSum / perfFrames > 0.022) {
-        quality++;
-        renderer.setPixelRatio(quality === 1 ? Math.min(pixelRatio, 1) : 0.75);
+      if (++perfFrames < 36) return;
+      if (perfSum / perfFrames > 0.023) {
+        if (perfTier < 2) applyTier(perfTier + 1);
+        else if (!emergencyLowRes) {
+          emergencyLowRes = true;
+          renderer.setPixelRatio(0.8);
+          bgStars.visible = false;
+        }
       }
       perfFrames = 0;
       perfSum = 0;
     }
     function animate(now = performance.now()) {
       requestAnimationFrame(animate);
+      if (document.hidden) { lastFrame = now; return; }
+      const spinning = isDragging || Math.abs(spinVX) + Math.abs(spinVY) > 1e-4;
+      const busy3D = morph !== null || spinning ||
+        camera.position.distanceToSquared(camTargetPos) > 4e-4 ||
+        Math.abs(universeGroup.rotation.y - universeRotY) > 1e-3 ||
+        Math.abs(universeGroup.rotation.x - universeRotX) > 1e-3;
+      let minFrameMs = 0;
+      if (now - lastConsoleScrollAt < 220 && morph === null) minFrameMs = 33; // ~30 FPS lúc cuộn chữ
+      else if (!busy3D && (now - lastActivityAt > 12000)) minFrameMs = 66;     // ~15 FPS lúc nghỉ >12s
+      if (minFrameMs > 0 && (now - lastFrame) < minFrameMs) return;
+
       const dtSec = Math.min(Math.max((now - lastFrame) * 0.001, 0.001), 0.05);
       lastFrame = now;
-      adaptQuality(dtSec);
-      const spinning = isDragging || Math.abs(spinVX) + Math.abs(spinVY) > 1e-4;
+      adaptQuality(dtSec, minFrameMs > 0);
       const fastEase = 1 - Math.exp(-14.5 * dtSec);  // bay camera cực nhanh & mượt (~0.25s tới đích)
       const lookEase = 1 - Math.exp(-17.0 * dtSec);
       const softEase = 1 - Math.exp(-9.0 * dtSec);
@@ -2878,9 +3145,9 @@
       // Spin each of the 5 galaxies around its local axis
       const step60 = dtSec * 60;
       galaxyMeshes.forEach((mesh, idx) => {
-        mesh.rotation.y += (idx % 2 === 0 ? 0.0024 : -0.0021) * step60;
+        if (mesh.visible) mesh.rotation.y += (idx % 2 === 0 ? 0.0024 : -0.0021) * step60;
       });
-      bgStars.rotation.y += 0.0003 * step60;
+      if (bgStars.visible) bgStars.rotation.y += 0.0003 * step60;
 
       // Hành tinh 3D: tự quay, phụ kiện quay, shader chạy theo thời gian
       const tSec = now * 0.001;
@@ -2891,11 +3158,14 @@
         s.group.scale.setScalar(ovScale);
         s.planet.rotation.y += 0.0018 * step60;
         if (i !== hostGalaxy) s.tilt.quaternion.slerp(IDENTITY_Q, softEase); // thiên hà không có camera tự trả về tư thế gốc
-        // Đang ở trong: chỉ hiện hành tinh đang xem (+ hành tinh cũ khi Venom đang phủ); làm mờ bụi sao của thiên hà khác
+        // Đang ở trong: chỉ hiện hành tinh đang xem (+ hành tinh cũ khi Venom đang phủ); ẩn hẳn 4 thiên hà ở xa
         s.group.visible = currentGalaxy === null || i === currentGalaxy || (morph !== null && i === morph.from);
         const other = hostGalaxy !== null && i !== hostGalaxy;
-        const pm = galaxyMeshes[i].material;
-        pm.opacity += ((other ? 0.12 : 0.75) - pm.opacity) * fastEase;
+        const gm = galaxyMeshes[i];
+        const pm = gm.material;
+        if (!other) gm.visible = true;
+        pm.opacity += ((other ? 0.0 : 0.75) - pm.opacity) * fastEase;
+        if (other && pm.opacity < 0.015) gm.visible = false;
         // Sau Venom, hành tinh mới từ từ về đúng kích thước gốc của nó
         if (!morph || i !== morph.to) s.planet.scale.lerp(ONE_V, softEase);
         s.atm.scale.copy(s.planet.scale);
@@ -2921,6 +3191,7 @@
         if (k >= 1) finishMorph();
       }
       lineMat.opacity += ((currentGalaxy === null && !isMobile ? 0.12 : 0) - lineMat.opacity) * fastEase;
+      constellationLines.visible = lineMat.opacity > 0.005;
       spinners.forEach(([o, axis, speed]) => { o.rotation[axis] += speed * step60; });
       bobbers.forEach(([sp, y], i) => { sp.position.y = y + Math.sin(tSec * 1.6 + i) * 0.03; });
       if (currentGalaxy !== null && !isDragging && spinning) {
@@ -2932,19 +3203,27 @@
 
       // Thích ứng toạ độ 5 thiên hà: Desktop dàn ngang, Mobile (portrait) xếp zích-zắc dọc
       const targetPosList = isMobile ? POS_MOBILE : POS_DESKTOP;
+      let posDelta = 0;
       systems.forEach((s, idx) => {
-        s.system.position.lerp(targetPosList[idx], fastEase);
-        artGroups[idx].position.copy(s.system.position);
+        const p = s.system.position, tp = targetPosList[idx];
+        posDelta += Math.abs(p.x - tp.x) + Math.abs(p.y - tp.y) + Math.abs(p.z - tp.z);
+        if (posDelta > 1e-4) {
+          p.lerp(tp, fastEase);
+          artGroups[idx].position.copy(p);
+        }
       });
-      const linePosAttr = lineGeo.attributes.position;
-      const linePairs = [[0,2], [1,2], [3,2], [4,2], [0,1], [3,4]];
-      let li = 0;
-      linePairs.forEach(([a, b]) => {
-        const pa = systems[a].system.position, pb = systems[b].system.position;
-        linePosAttr.setXYZ(li++, pa.x, pa.y, pa.z);
-        linePosAttr.setXYZ(li++, pb.x, pb.y, pb.z);
-      });
-      linePosAttr.needsUpdate = true;
+      if (posDelta > 1e-4 || !lastLineHash) {
+        const linePosAttr = lineGeo.attributes.position;
+        const linePairs = [[0,2], [1,2], [3,2], [4,2], [0,1], [3,4]];
+        let li = 0;
+        linePairs.forEach(([a, b]) => {
+          const pa = systems[a].system.position, pb = systems[b].system.position;
+          linePosAttr.setXYZ(li++, pa.x, pa.y, pa.z);
+          linePosAttr.setXYZ(li++, pb.x, pb.y, pb.z);
+        });
+        linePosAttr.needsUpdate = true;
+        lastLineHash = '1';
+      }
 
       // Dịch khung hình: Desktop lệch trái nhường chỗ bảng chữ; Mobile đẩy lên nửa trên nhường chỗ khay kéo đáy
       const inside = currentGalaxy !== null;
@@ -2955,11 +3234,15 @@
       if (Math.abs(viewOff.x) > 0.5 || Math.abs(viewOff.y) > 0.5) camera.setViewOffset(vw, vh, viewOff.x, viewOff.y, vw, vh);
       else if (camera.view && camera.view.enabled) camera.clearViewOffset();
 
-      // Art layers: tinh vân xoay chậm, tâm thiên hà "thở", phóng to khi hover / đang ở trong
+      // Art layers: tinh vân xoay chậm, tâm thiên hà "thở", ẩn hẳn 4 tinh vân ở xa khi đã vào trong
       const t = tSec;
       artGroups.forEach((g, gi) => {
+        const other = hostGalaxy !== null && gi !== hostGalaxy;
+        if (!other) g.visible = true;
+        if (!g.visible) return;
         const focus = gi === hoveredGalaxy || gi === hostGalaxy ? 1 : 0;
-        const dim = hostGalaxy !== null && gi !== hostGalaxy ? 0.25 : 1;
+        const dim = other ? 0.0 : 1;
+        let maxOp = 0;
         g.children.forEach((sp) => {
           const u = sp.userData;
           u.k = (u.k || 1) + ((1 + focus * 0.12) - (u.k || 1)) * fastEase;
@@ -2967,7 +3250,9 @@
           sp.scale.set(u.baseScale.x * u.k * breathe, u.baseScale.y * u.k * breathe, 1);
           if (u.layer === 0) sp.material.rotation = t * 0.03 * (gi % 2 ? -1 : 1);
           sp.material.opacity += (u.baseOp * dim * (isMobile ? 0.45 : 1) * (u.layer === 0 ? 1 + focus * 0.4 : 1) - sp.material.opacity) * fastEase;
+          if (sp.material.opacity > maxOp) maxOp = sp.material.opacity;
         });
+        if (other && maxOp < 0.015) g.visible = false;
       });
 
       // Parallax nền vũ trụ theo góc xoay
@@ -2983,18 +3268,21 @@
       currentLook.lerp(camTargetLook, lookEase);
       camera.lookAt(currentLook);
 
-      // Sắp xếp theo độ sâu: thiên hà gần camera vẽ đè lên thiên hà xa (cả sprite lẫn nhãn)
-      universeGroup.updateMatrixWorld();
-      const depthRank = artGroups
-        .map((g, i) => ({ i, d: g.getWorldPosition(projVec).distanceTo(camera.position) }))
-        .sort((a, b) => b.d - a.d); // xa -> gần
-      depthRank.forEach(({ i }, rank) => {
-        artGroups[i].children.forEach((sp) => { sp.renderOrder = rank * 10 + sp.userData.layer; });
-        galaxyMeshes[i].renderOrder = rank * 10 + 0.5;
-        systems[i].fx.forEach((o) => { o.renderOrder = rank * 10 + 0.7; });
-        const m = markers[i], z = 20 + rank;
-        if (m && m._z !== z) { m._z = z; m.style.zIndex = z; }
-      });
+      // Sắp xếp theo độ sâu chỉ khi ở Overview và có dịch chuyển
+      if (depthDirty || busy3D || currentGalaxy === null) {
+        universeGroup.updateMatrixWorld();
+        const depthRank = artGroups
+          .map((g, i) => ({ i, d: g.getWorldPosition(projVec).distanceTo(camera.position) }))
+          .sort((a, b) => b.d - a.d); // xa -> gần
+        depthRank.forEach(({ i }, rank) => {
+          artGroups[i].children.forEach((sp) => { sp.renderOrder = rank * 10 + sp.userData.layer; });
+          galaxyMeshes[i].renderOrder = rank * 10 + 0.5;
+          systems[i].fx.forEach((o) => { o.renderOrder = rank * 10 + 0.7; });
+          const m = markers[i], z = 20 + rank;
+          if (m && m._z !== z) { m._z = z; m.style.zIndex = z; }
+        });
+        depthDirty = false;
+      }
 
       // Project 3D galaxy centers onto 2D screen coordinates for the 5 HUD Markers
       if (currentGalaxy === null) {
