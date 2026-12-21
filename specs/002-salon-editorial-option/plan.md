@@ -2,15 +2,14 @@
 
 ## 1. Technical Context
 - **Stack**: Static HTML5 / CSS3 / Vanilla JS thuần (0 framework ngoài, tải tức thì, chạy mượt trên mọi máy yếu).
-- **Typography**: Tối đa 2 font Google Fonts đứng thẳng, lịch sự:
-  - `Noto Serif` (`500, 600`) cho tiêu đề Serif chính.
-  - `Inter` (`400, 500, 600, 700`) cho nội dung, tiêu đề thẻ, nhãn, nút bấm và con số (`lining-nums tabular-nums`).
+- **Typography**: Tối đa 2 font sát `musiquedesalon.vn`:
+  - `Cormorant Garamond` (`400, 500, 600, italic 400` chỉ dùng cho mô tả ngắn trong thẻ) — tiêu đề lớn đứng thẳng `weight: 400`, nhẹ và sang.
+  - `Inter` (`400, 500, 600, 700`) cho menu, thanh tìm kiếm, thông số, nút bấm (`lining-nums tabular-nums`).
 - **Palette Tokens**:
-  - `--bg: #12100f` (nền chính đen than gỗ ấm)
-  - `--surface: #1a1716` / `--surface-elevated: #221e1c`
-  - `--ink: #f6f2eb` (chữ chính), `--ink-muted: #c2b9ad` (chữ phụ, tương phản > 7:1 trên `#1a1716`)
-  - `--gold: #d9b67e` (viền nhấn, tiêu đề phụ), `--crimson: #9e1f24` (nút CTA chính, chữ trắng `#ffffff` đạt tương phản > 5.8:1)
-  - `--line: rgba(217, 182, 126, 0.18)`
+  - `--bg: #0c0808` (đen nhà hát sâu), `--bg-wine: #1b0709` (ánh đỏ rượu rèm nhung), `--bg-footer: #141110`
+  - `--surface: #130e0d`, `--ink: #f2ede6`, `--ink-muted: #9e978e`
+  - `--gold: #c6a978` (vàng cổ điển tiết chế), `--crimson: #8f171b` (đỏ nhung nhà hát), `--medallion: #3a1012`
+  - `--line: rgba(255, 255, 255, 0.09)` (đường kẻ mảnh nhẹ thay vì khung vàng dày)
 - **Verification**: `impeccable detect --json salon.html` + `playwright-cli` (Desktop `1440×900`, Modal & Filter, Mobile `390×844` & `320×640`).
 
 ## 2. File Touchpoints
