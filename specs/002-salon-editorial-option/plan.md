@@ -2,9 +2,9 @@
 
 ## 1. Technical Context
 - **Stack**: Static HTML5 / CSS3 / Vanilla JS thuần (0 framework ngoài, tải tức thì, chạy mượt trên mọi máy yếu).
-- **Typography**: Tối đa 2 font Google Fonts:
-  - `Cormorant Garamond` (`500, 600, 700, italic 400, 600`) cho tiêu đề Serif nhà hát.
-  - `Be Vietnam Pro` (`300, 400, 500, 600`) cho nội dung, nhãn, nút bấm và con số (`tabular-nums`).
+- **Typography**: Tối đa 2 font Google Fonts đứng thẳng, lịch sự:
+  - `Noto Serif` (`500, 600`) cho tiêu đề Serif chính.
+  - `Inter` (`400, 500, 600, 700`) cho nội dung, tiêu đề thẻ, nhãn, nút bấm và con số (`lining-nums tabular-nums`).
 - **Palette Tokens**:
   - `--bg: #12100f` (nền chính đen than gỗ ấm)
   - `--surface: #1a1716` / `--surface-elevated: #221e1c`

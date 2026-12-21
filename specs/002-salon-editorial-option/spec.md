@@ -33,7 +33,7 @@ Người dùng mở `salon.html` trên điện thoại (`390×844` / `320px`) ho
 
 ## 2. Functional Requirements
 
-- **FR-001 (Warm Theater Palette & 2-Font Typography)**: Nền đen than gỗ ấm (`#12100f` / `#1a1716`), chữ trắng ngà (`#f6f2eb`), vàng đồng (`#d9b67e`), nút CTA đỏ nhung (`#9e1f24`). Chỉ sử dụng tối đa 2 font: `Cormorant Garamond` (tiêu đề Serif nhà hát) và `Be Vietnam Pro` (nội dung & UI tiếng Việt). Không dùng 3D/WebGL, không dùng tím neon.
+- **FR-001 (Warm Theater Palette & 2-Font Typography)**: Nền đen than gỗ ấm (`#12100f` / `#1a1716`), chữ trắng ngà (`#f6f2eb`), vàng đồng (`#d9b67e`), nút CTA đỏ nhung (`#9e1f24`). Chỉ sử dụng tối đa 2 font đứng thẳng lịch sự: `Noto Serif` (tiêu đề Serif chính) và `Inter` (nội dung, thẻ chương trình, con số & UI tiếng Việt). Không dùng 3D/WebGL, không dùng tím neon.
 - **FR-002 (Independent Files)**: Tạo mới `salon.html` và `salon-mobile.html`, tuyệt đối không sửa đổi `index.html` và `mobile-preview.html` (Option 1).
 - **FR-003 (6 Show Cards)**: Sử dụng 6 ảnh thật riêng biệt từ `assets/` cho 6 thẻ chương trình, bố cục 2 cột poster + thông tin trên Desktop, 1 cột trên Mobile.
 - **FR-004 (Interactive Seatmap & 5-Step Process)**: Khu vực `#so-do-vom` cho phép chuyển đổi 3 sơ đồ mặt bằng (`layout-seated.webp`, `layout-hybrid.webp`, `layout-standing.webp`) + mặt cắt `dome-blueprint.webp`; khu vực `#quy-trinh` trình bày 5 bước triển khai trọn gói.
