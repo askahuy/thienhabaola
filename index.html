@@ -269,9 +269,9 @@
       border: none;
       color: var(--text-dim);
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.06em;
-      padding: 7px 12px;
+      padding: 8px 13px;
       cursor: pointer;
       text-transform: uppercase;
       transition: all 0.2s;
@@ -292,10 +292,11 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.65);
       color: var(--text);
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 8px 14px;
+      min-height: 36px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -310,6 +311,45 @@
     .tactile-btn.active {
       border-color: var(--accent);
       background: rgba(232, 201, 155, 0.12);
+    }
+    .tactile-btn.primary-cta {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #030306;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    .tactile-btn.primary-cta:hover {
+      background: #f4dfb8;
+      border-color: #f4dfb8;
+      color: #030306;
+      transform: translateY(-1px);
+    }
+    .tactile-btn.icon-btn {
+      background: rgba(12, 13, 20, 0.72);
+      border-color: var(--hairline);
+      color: var(--text-dim);
+      padding: 7px 12px;
+      gap: 7px;
+      box-shadow: none;
+    }
+    .tactile-btn.icon-btn:hover {
+      border-color: var(--hairline-bright);
+      color: var(--text);
+    }
+    .tactile-btn.icon-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(232, 201, 155, 0.12);
+    }
+    .tactile-btn.icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .led-dot {
       width: 6px;
@@ -326,30 +366,31 @@
     .universe-prompt {
       position: fixed;
       left: 38px;
-      bottom: 68px;
+      bottom: 56px;
       z-index: 20;
-      max-width: 460px;
+      max-width: 440px;
       pointer-events: none;
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
     body.in-galaxy .universe-prompt {
       opacity: 0;
       transform: translateY(16px);
+      pointer-events: none;
     }
     .prompt-eyebrow {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.18em;
       color: var(--accent);
       text-transform: uppercase;
       margin-bottom: 8px;
     }
     .prompt-h1 {
-      font-size: clamp(24px, 2.8vw, 38px);
+      font-size: clamp(22px, 2.5vw, 36px);
       font-weight: 300;
       line-height: 1.15;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .prompt-h1 em {
       font-family: var(--serif);
@@ -358,9 +399,19 @@
       font-weight: 400;
     }
     .prompt-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-dim);
-      line-height: 1.6;
+      line-height: 1.55;
+    }
+    .overview-cta-row {
+      margin-top: 12px;
+      pointer-events: none;
+    }
+    .overview-start-btn {
+      pointer-events: auto;
+    }
+    body.in-galaxy .overview-start-btn {
+      pointer-events: none;
     }
 
     /* INSIDE-GALAXY EXPLORATION VIEWPORT (Opens when flying into a galaxy) */
@@ -382,48 +433,57 @@
       visibility: visible;
     }
 
-    /* Left side floating title inside the chosen galaxy */
-    .interior-left-hud {
-      position: fixed;
-      left: 38px;
-      bottom: 68px;
-      max-width: 390px;
-      pointer-events: auto;
-    }
+    /* Back button pinned top-left under brand logo so it never overlaps the 3D planet */
     .back-universe-btn {
-      margin-bottom: 18px;
-      background: rgba(232, 201, 155, 0.14);
-      border: 1px solid var(--accent);
+      position: fixed;
+      top: 76px;
+      left: 38px;
+      z-index: 45;
+      background: rgba(12, 13, 20, 0.85);
+      border: 1px solid var(--hairline-bright);
       color: var(--text);
       font-family: var(--mono);
       font-size: 11px;
       letter-spacing: 0.1em;
-      padding: 10px 18px;
+      padding: 9px 16px;
+      min-height: 36px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-transform: uppercase;
+      pointer-events: auto;
       transition: all 0.2s;
     }
     .back-universe-btn:hover {
+      border-color: var(--accent);
       background: var(--accent);
       color: #030306;
       font-weight: 600;
     }
-    .step-nav { display: flex; gap: 6px; margin: -6px 0 16px; }
-    .hud-btn-mobile, .nav-counter { display: none; }
 
-    /* Right side architectural inspection console */
+    /* Left side floating title inside the chosen galaxy */
+    .interior-left-hud {
+      position: fixed;
+      left: 38px;
+      bottom: 56px;
+      max-width: 380px;
+      pointer-events: none;
+    }
+    .mobile-only-btn, .mobile-step-group { display: none; }
+
+    /* Right side architectural inspection console with sticky footer bar */
     .interior-console {
       width: min(760px, 100%);
       max-height: calc(100vh - 145px);
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       pointer-events: auto;
       background: var(--panel);
       border: 1px solid var(--hairline-bright);
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
-      padding: 32px;
+      padding: 0;
       user-select: text;
       transform: translateX(22px);
       will-change: transform, opacity;
@@ -432,11 +492,63 @@
     body.in-galaxy .interior-console {
       transform: translateX(0);
     }
-    .interior-console::-webkit-scrollbar {
+    .console-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 30px 32px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .console-scroll::-webkit-scrollbar {
       width: 4px;
     }
-    .interior-console::-webkit-scrollbar-thumb {
+    .console-scroll::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, 0.22);
+    }
+    .console-footer-bar {
+      flex-shrink: 0;
+      border-top: 1px solid var(--hairline-bright);
+      background: rgba(8, 9, 15, 0.96);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .galaxy-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .g-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-bright);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .g-dot:hover {
+      border-color: var(--accent);
+    }
+    .g-dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .nav-counter-desktop {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-left: 6px;
+    }
+    .nav-counter-desktop b {
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .galaxy-pane {
@@ -588,18 +700,66 @@
     .dial-lbl {
       position: absolute;
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: 10.5px;
       color: var(--text-dim);
       cursor: pointer;
       letter-spacing: 0.08em;
+      white-space: nowrap;
     }
     .dial-lbl.active {
       color: var(--accent);
       font-weight: 600;
     }
-    .d-0 { top: -16px; left: 50%; transform: translateX(-50%); }
-    .d-1 { bottom: -12px; left: -6px; }
-    .d-2 { bottom: -12px; right: -6px; }
+    .d-0 { top: -18px; left: 50%; transform: translateX(-50%); }
+    .d-1 { bottom: -16px; left: -24px; }
+    .d-2 { bottom: -16px; right: -24px; }
+
+    .dome-views {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dome-view-btn {
+      font-size: 11px;
+      padding: 7px 12px;
+      min-height: 34px;
+    }
+    .layout-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .layout-pill {
+      padding: 6px 12px;
+      min-height: 32px;
+      font-size: 11px;
+    }
+    .layout-detail-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .layout-detail-grid img {
+      width: 135px;
+      height: auto;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-bright);
+    }
+    .contact-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @keyframes contactPulse {
+      0% { box-shadow: 0 0 0 0 rgba(232, 201, 155, 0.5); }
+      60% { box-shadow: 0 0 0 10px rgba(232, 201, 155, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(232, 201, 155, 0); }
+    }
+    .contact-highlight {
+      animation: contactPulse 1.4s ease-out 1;
+    }
 
     .pane-nav-footer {
       margin-top: 24px;
@@ -740,7 +900,27 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-10px); }
     }
-    .pose-btns { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .pose-btns {
+      display: inline-flex;
+      gap: 3px;
+      margin-top: 12px;
+      padding: 3px;
+      background: rgba(6, 7, 12, 0.85);
+      border: 1px solid var(--hairline-bright);
+      flex-wrap: wrap;
+    }
+    .pose-btns .domi-pose {
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      min-height: 36px;
+      padding: 6px 14px;
+    }
+    .pose-btns .domi-pose.active {
+      background: var(--text);
+      color: #030306;
+      font-weight: 600;
+    }
 
     /* holo icons cho marketing levers */
     .h-cell .holo {
@@ -778,12 +958,18 @@
         display: none; /* Ẩn dòng chữ kỹ thuật dài ở đáy trên mobile để không đè lên thẻ giới thiệu */
       }
       #soundBtn {
-        padding: 6px 10px;
-        font-size: 9.5px;
+        padding: 0 11px;
+        min-width: 42px;
+        min-height: 38px;
+        justify-content: center;
+      }
+      #soundBtn .sound-label {
+        display: none;
       }
       #directContactBtn {
-        padding: 6px 10px;
-        font-size: 9.5px;
+        padding: 8px 14px;
+        font-size: 11px;
+        min-height: 38px;
       }
 
       /* 2. LỜI GIỚI THIỆU TOÀN CẢNH: chữ trơn trên nền gradient tối, không khung, không đoạn phụ */
@@ -792,12 +978,12 @@
         right: 0;
         bottom: 0;
         max-width: none;
-        padding: 56px 20px 22px;
-        background: linear-gradient(to top, rgba(4, 5, 9, 0.92) 30%, rgba(4, 5, 9, 0));
+        padding: 44px 20px max(24px, env(safe-area-inset-bottom));
+        background: linear-gradient(to top, rgba(4, 5, 9, 0.94) 40%, rgba(4, 5, 9, 0));
       }
       .prompt-eyebrow {
-        font-size: 9px;
-        letter-spacing: 0.16em;
+        font-size: 11px;
+        letter-spacing: 0.14em;
         margin-bottom: 6px;
       }
       .prompt-h1 {
@@ -806,6 +992,13 @@
         margin-bottom: 0;
       }
       .prompt-sub { display: none; }
+      .overview-cta-row {
+        margin-top: 12px;
+      }
+      .overview-start-btn {
+        min-height: 42px;
+        padding: 10px 18px;
+      }
 
       /* 3. NHÃN THIÊN HÀ: chữ nhỏ không khung */
       .g-tag {
@@ -828,7 +1021,7 @@
       }
       .g-enter-hint { display: none !important; }
 
-      /* 4. BÊN TRONG THIÊN HÀ: chỉ hiện thông tin toàn màn hình, không hiện hành tinh */
+      /* 4. BÊN TRONG THIÊN HÀ: chỉ hiện thông tin toàn màn hình, Bottom Dock nằm trong vùng ngón cái */
       body.in-galaxy #galaxy-interior {
         background: #06070c;
       }
@@ -836,45 +1029,26 @@
         padding: 0;
         display: block;
       }
-
-      /* Thanh điều hướng: ← Vũ trụ | ‹ 03 / 05 › */
-      .hud-btn-desktop { display: none !important; }
-      .hud-btn-mobile { display: inline !important; }
-      .interior-left-hud {
-        position: fixed;
-        top: 56px;
-        left: 16px;
-        right: 16px;
-        bottom: auto;
-        max-width: none;
-        display: flex;
-        justify-content: space-between;
+      .back-universe-btn, .interior-left-hud, .desktop-only-btn, .galaxy-dots, .nav-counter-desktop {
+        display: none !important;
+      }
+      .mobile-only-btn {
+        display: inline-flex !important;
+        min-height: 44px;
+        padding: 0 14px;
+      }
+      .mobile-step-group {
+        display: flex !important;
         align-items: center;
-        z-index: 50;
+        gap: 6px;
       }
-      .back-universe-btn {
-        margin: 0;
-        padding: 8px 0;
-        font-size: 10.5px;
-        letter-spacing: 0.12em;
-        background: none;
-        border: none;
-        color: var(--text-dim);
-      }
-      .back-universe-btn:hover { background: none; color: var(--accent); font-weight: 400; }
-      .step-nav {
-        margin: 0;
-        gap: 2px;
-        align-items: center;
-      }
-      .step-nav .tactile-btn {
-        width: 34px;
-        height: 34px;
+      .step-circle-btn {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
         padding: 0;
         justify-content: center;
-        font-size: 15px;
-        background: none;
-        border: 1px solid var(--hairline-bright);
+        font-size: 18px;
         border-radius: 50%;
         box-shadow: none;
       }
@@ -887,28 +1061,31 @@
         letter-spacing: 0.12em;
         color: var(--text-dim);
       }
-      .nav-counter b { color: var(--accent); font-weight: 500; }
-      #leftGalCode, #leftGalTitle, #leftGalDesc { display: none; }
+      .nav-counter b { color: var(--accent); font-weight: 600; }
 
       .interior-console {
         position: fixed;
-        top: 104px;
+        top: 56px;
         left: 0;
         right: 0;
         bottom: 0;
         width: auto;
         max-height: none;
-        padding: 22px 20px 48px;
-        background: transparent;
+        background: #06070c;
         border: none;
         border-top: 1px solid var(--hairline);
         box-shadow: none;
         transform: translateY(12px);
         transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        -webkit-overflow-scrolling: touch;
       }
       body.in-galaxy .interior-console { transform: translateY(0); }
-      .interior-console::-webkit-scrollbar { width: 0; }
+      .console-scroll {
+        padding: 20px 18px 28px;
+      }
+      .console-scroll::-webkit-scrollbar { width: 0; }
+      .console-footer-bar {
+        padding: 10px 16px max(22px, calc(10px + env(safe-area-inset-bottom)));
+      }
 
       /* 5. CÁC KHỐI NỘI DUNG CO GIÃN THEO MÀN HÌNH NHỎ */
       .pane-header {
@@ -967,18 +1144,49 @@
         height: 58px;
       }
 
-      /* Thiên hà 03: nút và núm vặn DOME 360 */
+      /* Thiên hà 03: 7 nút góc nhìn 1 hàng cuộn ngang mượt & 3 layout DOME 360 */
       .dome-views {
-        gap: 4px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        gap: 8px;
+        padding-bottom: 6px;
+        margin: 0 -18px;
+        padding-left: 18px;
+        padding-right: 18px;
+        scrollbar-width: none;
+      }
+      .dome-views::-webkit-scrollbar {
+        display: none;
       }
       .dome-view-btn {
-        padding: 5px 8px;
-        font-size: 9.5px;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 9px 14px;
+        font-size: 11px;
+        min-height: 40px;
+        scroll-snap-align: center;
       }
       .hardware-box {
         grid-template-columns: 1fr;
         gap: 14px;
         padding: 14px;
+      }
+      .layout-detail-grid {
+        grid-template-columns: 96px 1fr;
+        gap: 12px;
+      }
+      .layout-detail-grid img {
+        width: 96px;
+      }
+      .contact-actions {
+        width: 100%;
+      }
+      .contact-actions .tactile-btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
       }
 
       /* Thiên hà 04: Sân khấu DOMI & bộ quà tặng */
@@ -1101,22 +1309,27 @@
         <button class="q-btn" data-g="4">05 / Marketing</button>
       </nav>
 
-      <div style="display: flex; gap: 8px;">
-        <button class="tactile-btn" id="soundBtn" type="button">
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="tactile-btn icon-btn" id="soundBtn" type="button" aria-label="Bật hoặc tắt âm thanh" aria-pressed="false" title="Âm thanh hiệu ứng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
           <span class="led-dot"></span>
-          <span id="soundTxt">SOUND: OFF</span>
+          <span class="sound-label" id="soundTxt">OFF</span>
         </button>
-        <button class="tactile-btn" id="directContactBtn" type="button">
+        <button class="tactile-btn primary-cta" id="directContactBtn" type="button">
           BOOK SHOW →
         </button>
       </div>
     </div>
 
     <div class="hud-bottom">
-      <div style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.08em;">
-        STATUS: <strong id="hudStatus" style="color: var(--accent);">UNIVERSE OVERVIEW // CHỌN 1 TRONG 5 THIÊN HÀ ĐỂ KHÁM PHÁ</strong>
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.08em;">
+        TRẠNG THÁI: <strong id="hudStatus" style="color: var(--accent);">TOÀN CẢNH 5 THIÊN HÀ • CHỌN 1 HÀNH TINH ĐỂ KHÁM PHÁ</strong>
       </div>
-      <div id="hudHint" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.08em;">
+      <div id="hudHint" style="font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.08em;">
         [ KÉO CHUỘT ĐỂ XOAY VŨ TRỤ • ẤN VÀO THIÊN HÀ ĐỂ BAY VÀO ]
       </div>
     </div>
@@ -1131,30 +1344,24 @@
     <p class="prompt-sub">
       Mỗi thiên hà trên màn hình là một chương trong hồ sơ <strong>Thiên Hà Bao La</strong>. Hãy nhấp trực tiếp vào từng thiên hà để bay vào bên trong và tương tác.
     </p>
+    <div class="overview-cta-row">
+      <button class="tactile-btn primary-cta overview-start-btn" id="startExploreBtn" type="button">
+        Khám phá từ Thiên hà 01 →
+      </button>
+    </div>
   </div>
 
   <!-- 5. INTERIOR EXPLORATION CONSOLE (Revealed when inside a galaxy) -->
   <div id="galaxy-interior">
+    <button class="back-universe-btn" id="backUniverseBtn" type="button" title="Quay về bản đồ 5 thiên hà (ESC)">
+      ← Vũ trụ (ESC)
+    </button>
+
     <div class="interior-left-hud">
-      <button class="back-universe-btn" id="backUniverseBtn" type="button">
-        <span class="hud-btn-desktop">← THOÁT RA VŨ TRỤ 5 THIÊN HÀ (ESC)</span>
-        <span class="hud-btn-mobile">← VŨ TRỤ</span>
-      </button>
-      <div class="step-nav">
-        <button class="tactile-btn" id="navPrevBtn" type="button" title="Thiên hà trước (phím ↑)">
-          <span class="hud-btn-desktop">↑ THIÊN HÀ TRƯỚC</span>
-          <span class="hud-btn-mobile">‹</span>
-        </button>
-        <span class="nav-counter" id="navCounter"><b>01</b> / 05</span>
-        <button class="tactile-btn" id="navNextBtn" type="button" title="Thiên hà kế (phím ↓)">
-          <span class="hud-btn-desktop">↓ THIÊN HÀ KẾ</span>
-          <span class="hud-btn-mobile">›</span>
-        </button>
-      </div>
-      <div style="font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.16em;" id="leftGalCode">
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.16em;" id="leftGalCode">
         THIÊN HÀ 01 // ALPHA
       </div>
-      <h2 style="font-size: 32px; font-weight: 300; line-height: 1.15; margin: 6px 0 10px;" id="leftGalTitle">
+      <h2 style="font-size: 28px; font-weight: 300; line-height: 1.15; margin: 6px 0 10px;" id="leftGalTitle">
         Bối Cảnh &amp; Định Vị
       </h2>
       <p style="font-size: 12.5px; color: var(--text-dim); line-height: 1.6;" id="leftGalDesc">
@@ -1163,6 +1370,7 @@
     </div>
 
     <div class="interior-console" id="interiorConsole">
+      <div class="console-scroll" id="consoleScroll">
       <!-- ==================== GALAXY 01: BỐI CẢNH & ĐỊNH VỊ ==================== -->
       <div class="galaxy-pane active" data-pane="0">
         <div class="pane-header">
@@ -1204,11 +1412,6 @@
             <p>Khán giả cùng hòa mình tương tác trực tiếp với chương trình, tạo nên sự gắn kết sâu sắc với nhãn hàng.</p>
           </div>
         </div>
-
-        <div class="pane-nav-footer">
-          <button class="tactile-btn" onclick="returnToUniverse()">← QUAY LẠI BẢN ĐỒ VŨ TRỤ</button>
-          <button class="tactile-btn active" onclick="enterGalaxy(1)">BAY TỚI THIÊN HÀ 02: MÔ HÌNH SHOW →</button>
-        </div>
       </div>
 
       <!-- ==================== GALAXY 02: MÔ HÌNH SHOW & VẬN HÀNH ==================== -->
@@ -1243,22 +1446,17 @@
           </div>
         </div>
 
-        <div style="font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: 0.14em; margin: 18px 0 10px;">
-          QUY TRÌNH 5 BƯỚC TRIỂN KHAI TRỌN GÓI:
+        <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.12em; margin: 18px 0 10px;">
+          QUY TRÌNH 5 BƯỚC TRIỂN KHAI TRỌN GÓI: <span style="color: var(--text-dim); font-size: 11px; letter-spacing: 0.04em; text-transform: none;">(Chạm / di chuột vào từng bước)</span>
         </div>
         <div class="orb-steps" id="orbSteps">
-          <div class="orb-step active" data-detail="Phù hợp tệp khách mời & định hướng show — từ Ballad, Acoustic đến EDM bùng nổ."><img src="assets/orb-mic.webp" alt="Chọn Nghệ Sĩ" /><span class="h-num">BƯỚC 01</span><h4>Chọn Nghệ Sĩ</h4></div>
-          <div class="orb-step" data-detail="Doanh nghiệp chủ động lập danh sách khách hàng, đối tác hoặc CBNV."><img src="assets/orb-handshake.webp" alt="Chọn Khách Mời" /><span class="h-num">BƯỚC 02</span><h4>Chọn Khách Mời</h4></div>
-          <div class="orb-step" data-detail="Tích hợp thương hiệu vào mọi điểm chạm: visual vòm, kịch bản, quà tặng."><img src="assets/orb-checklist.webp" alt="Custom Show" /><span class="h-num">BƯỚC 03</span><h4>Custom Show</h4></div>
-          <div class="orb-step" data-detail="Triển khai âm nhạc, visual 3D mapping & sân khấu trọn gói."><img src="assets/orb-camera.webp" alt="Sản Xuất" /><span class="h-num">BƯỚC 04</span><h4>Sản Xuất</h4></div>
-          <div class="orb-step" data-detail="Đêm diễn bùng nổ trong vòm cầu Ø35m — khán giả được bao quanh bởi âm thanh & ánh sáng."><img src="assets/orb-dome.webp" alt="DOME 360°" /><span class="h-num">BƯỚC 05</span><h4>DOME 360°</h4></div>
+          <div class="orb-step active" tabindex="0" role="button" data-detail="Phù hợp tệp khách mời & định hướng show — từ Ballad, Acoustic đến EDM bùng nổ."><img src="assets/orb-mic.webp" alt="Chọn Nghệ Sĩ" /><span class="h-num">BƯỚC 01</span><h4>Chọn Nghệ Sĩ</h4></div>
+          <div class="orb-step" tabindex="0" role="button" data-detail="Doanh nghiệp chủ động lập danh sách khách hàng, đối tác hoặc CBNV."><img src="assets/orb-handshake.webp" alt="Chọn Khách Mời" /><span class="h-num">BƯỚC 02</span><h4>Chọn Khách Mời</h4></div>
+          <div class="orb-step" tabindex="0" role="button" data-detail="Tích hợp thương hiệu vào mọi điểm chạm: visual vòm, kịch bản, quà tặng."><img src="assets/orb-checklist.webp" alt="Custom Show" /><span class="h-num">BƯỚC 03</span><h4>Custom Show</h4></div>
+          <div class="orb-step" tabindex="0" role="button" data-detail="Triển khai âm nhạc, visual 3D mapping & sân khấu trọn gói."><img src="assets/orb-camera.webp" alt="Sản Xuất" /><span class="h-num">BƯỚC 04</span><h4>Sản Xuất</h4></div>
+          <div class="orb-step" tabindex="0" role="button" data-detail="Đêm diễn bùng nổ trong vòm cầu Ø35m — khán giả được bao quanh bởi âm thanh & ánh sáng."><img src="assets/orb-dome.webp" alt="DOME 360°" /><span class="h-num">BƯỚC 05</span><h4>DOME 360°</h4></div>
         </div>
         <div class="orb-detail" id="orbDetail">Phù hợp tệp khách mời & định hướng show — từ Ballad, Acoustic đến EDM bùng nổ.</div>
-
-        <div class="pane-nav-footer">
-          <button class="tactile-btn" onclick="enterGalaxy(0)">← THIÊN HÀ 01</button>
-          <button class="tactile-btn active" onclick="enterGalaxy(2)">BAY TỚI THIÊN HÀ 03: KHÔNG GIAN DOME 360° →</button>
-        </div>
       </div>
 
       <!-- ==================== GALAXY 03: KHÔNG GIAN DOME 360° & 3 LAYOUT ==================== -->
@@ -1272,7 +1470,7 @@
         </div>
 
         <!-- Optical Switcher for Dome Interior / Exterior / Blueprint -->
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <div class="dome-views">
           <button class="tactile-btn active dome-view-btn" data-src="assets/dome-led-wide.webp" data-contain="false">
             <span class="led-dot"></span> TRẦN LED 360°
           </button>
@@ -1303,34 +1501,36 @@
         <!-- Tactile Hardware Rotary Dial for 3 Layouts -->
         <div class="hardware-box">
           <div style="text-align: center;">
-            <div style="font-family: var(--mono); font-size: 9.5px; color: var(--text-dim); margin-bottom: 8px;">
+            <div style="font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-bottom: 10px;">
               VẶN NÚM CHỌN LAYOUT
             </div>
             <div class="dial-plate">
-              <span class="dial-lbl d-0 active" data-l="0">848 SEATED</span>
-              <span class="dial-lbl d-1" data-l="1">1,200 HYBRID</span>
-              <span class="dial-lbl d-2" data-l="2">1,700 STANDING</span>
-              <div class="dial-knob" id="knobCtrl" title="Click để vặn chuyển cấu hình">
+              <span class="dial-lbl d-0 active" data-l="0" tabindex="0" role="button">848 SEATED</span>
+              <span class="dial-lbl d-1" data-l="1" tabindex="0" role="button">1,200 HYBRID</span>
+              <span class="dial-lbl d-2" data-l="2" tabindex="0" role="button">1,700 STANDING</span>
+              <div class="dial-knob" id="knobCtrl" tabindex="0" role="button" aria-label="Xoay chuyển cấu hình DOME 360" title="Click để vặn chuyển cấu hình">
                 <div class="dial-mark"></div>
               </div>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center;">
-            <img id="layoutThumb" src="assets/layout-seated.webp" alt="Layout" style="width: 135px; height: auto; border-radius: 50%; border: 1px solid var(--hairline-bright);" />
-            <div>
-              <div style="font-family: var(--mono); font-size: 10px; color: var(--accent);" id="lCode">LAYOUT 01 // SEATED SHOW</div>
-              <h4 style="font-size: 18px; margin: 4px 0 8px;" id="lTitle">Cấu Hình Thưởng Thức — 848 Khách</h4>
-              <p style="font-size: 12.5px; color: var(--text-dim); line-height: 1.55;" id="lDesc">
-                100% vị trí ngồi sang trọng, góc nhìn không bị che chắn. Dòng nhạc: Acoustic, Ballad, Lofi. Hệ thống 8 cổng đón khách độc lập xử lý check-in mượt mà.
-              </p>
+          <div>
+            <div class="layout-pills" role="group" aria-label="Chọn nhanh cấu hình DOME">
+              <button class="tactile-btn active layout-pill" data-l="0" type="button">848 Seated</button>
+              <button class="tactile-btn layout-pill" data-l="1" type="button">1.200 Hybrid</button>
+              <button class="tactile-btn layout-pill" data-l="2" type="button">1.700 Standing</button>
+            </div>
+            <div class="layout-detail-grid">
+              <img id="layoutThumb" src="assets/layout-seated.webp" alt="Layout" />
+              <div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--accent);" id="lCode">LAYOUT 01 // SEATED SHOW</div>
+                <h4 style="font-size: 18px; margin: 4px 0 8px;" id="lTitle">Cấu Hình Thưởng Thức — 848 Khách</h4>
+                <p style="font-size: 12.5px; color: var(--text-dim); line-height: 1.55;" id="lDesc">
+                  100% vị trí ngồi sang trọng, góc nhìn không bị che chắn. Dòng nhạc: Acoustic, Ballad, Lofi. Hệ thống 8 cổng đón khách độc lập xử lý check-in mượt mà.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-
-        <div class="pane-nav-footer">
-          <button class="tactile-btn" onclick="enterGalaxy(1)">← THIÊN HÀ 02</button>
-          <button class="tactile-btn active" onclick="enterGalaxy(3)">BAY TỚI THIÊN HÀ 04: ĐẠI SỨ DOMI →</button>
         </div>
       </div>
 
@@ -1402,11 +1602,6 @@
             <img src="assets/merch-pillow.webp" alt="Pillow" style="height: 64px; object-fit: contain;" />
             <div style="font-family: var(--mono); font-size: 9.5px; margin-top: 4px;">GỐI CỔ &amp; CARD</div>
           </div>
-        </div>
-
-        <div class="pane-nav-footer">
-          <button class="tactile-btn" onclick="enterGalaxy(2)">← THIÊN HÀ 03</button>
-          <button class="tactile-btn active" onclick="enterGalaxy(4)">BAY TỚI THIÊN HÀ 05: MARKETING &amp; LIÊN HỆ →</button>
         </div>
       </div>
 
@@ -1482,9 +1677,9 @@
         </div>
 
         <!-- Direct Contact Box -->
-        <div style="border: 1px solid var(--accent); background: rgba(232, 201, 155, 0.07); padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div id="contactBox" style="border: 1px solid var(--accent); background: rgba(232, 201, 155, 0.07); padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
           <div>
-            <div style="font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.14em;">
+            <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.14em;">
               LIÊN HỆ ĐẶT SHOW &amp; TƯ VẤN CONCEPT RIÊNG
             </div>
             <div style="font-size: 18px; font-weight: 500; margin-top: 4px;">
@@ -1494,15 +1689,38 @@
               Email: ptkd.thienhabaola@gmail.com • @thienhabaola
             </div>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <a href="tel:0902088246" class="tactile-btn active">GỌI TRỰC TIẾP →</a>
+          <div class="contact-actions">
+            <a href="tel:0902088246" class="tactile-btn primary-cta">GỌI TRỰC TIẾP →</a>
             <a href="mailto:ptkd.thienhabaola@gmail.com" class="tactile-btn">GỬI EMAIL →</a>
           </div>
         </div>
+      </div>
+      </div><!-- /.console-scroll -->
 
-        <div class="pane-nav-footer">
-          <button class="tactile-btn" onclick="enterGalaxy(3)">← THIÊN HÀ 04</button>
-          <button class="tactile-btn active" onclick="returnToUniverse()">← QUAY LẠI TOÀN CẢNH 5 THIÊN HÀ</button>
+      <div class="console-footer-bar" id="consoleFooterBar">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button class="tactile-btn mobile-only-btn" id="mobileBackBtn" type="button">← Vũ trụ</button>
+          <button class="tactile-btn desktop-only-btn" id="navPrevBtnDesktop" type="button" title="Thiên hà trước (phím ↑)">← Trước</button>
+        </div>
+
+        <div class="galaxy-dots" role="tablist" aria-label="Chọn nhanh 5 thiên hà">
+          <button class="g-dot active" data-g="0" type="button" aria-label="Thiên hà 01: Định Vị"></button>
+          <button class="g-dot" data-g="1" type="button" aria-label="Thiên hà 02: Mô Hình"></button>
+          <button class="g-dot" data-g="2" type="button" aria-label="Thiên hà 03: DOME 360°"></button>
+          <button class="g-dot" data-g="3" type="button" aria-label="Thiên hà 04: DOMI"></button>
+          <button class="g-dot" data-g="4" type="button" aria-label="Thiên hà 05: Marketing"></button>
+          <span class="nav-counter-desktop" id="navCounterDesktop"><b>01</b> / 05</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button class="tactile-btn active desktop-only-btn" id="navNextBtnDesktop" type="button" title="Thiên hà kế (phím ↓)">
+            <span id="nextGalLabel">Tiếp: Mô Hình Show</span> →
+          </button>
+          <div class="mobile-step-group">
+            <button class="tactile-btn step-circle-btn" id="navPrevBtnMobile" type="button" aria-label="Thiên hà trước">‹</button>
+            <span class="nav-counter" id="navCounterMobile"><b>01</b> / 05</span>
+            <button class="tactile-btn step-circle-btn" id="navNextBtnMobile" type="button" aria-label="Thiên hà kế tiếp">›</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1586,7 +1804,8 @@
     soundBtn.addEventListener('click', () => {
       soundOn = !soundOn;
       soundBtn.classList.toggle('active', soundOn);
-      soundTxt.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundTxt.textContent = soundOn ? 'ON' : 'OFF';
       if (soundOn) playClick(280);
     });
 
@@ -1627,19 +1846,19 @@
 
     // Metadata & 3D coordinates for the 5 Galaxies
     const POS_DESKTOP = [
-      new THREE.Vector3(-5.2, 2.1, -1.2),
+      new THREE.Vector3(-5.2, 2.7, -1.2),
       new THREE.Vector3(5.2, 2.3, -1.8),
       new THREE.Vector3(0, 0.1, 1.4),
-      new THREE.Vector3(-5.3, -1.25, 0.2),
+      new THREE.Vector3(-5.3, -0.05, 0.2),
       new THREE.Vector3(4.6, -2.3, 0.4)
     ];
     // Bố cục zích-zắc dọc cho màn hình điện thoại (portrait / vw <= 960) để thấy trọn vẹn cả 5 hành tinh
     const POS_MOBILE = [
-      new THREE.Vector3(-1.1, 3.7, 0),
-      new THREE.Vector3(1.1, 2.05, 0),
-      new THREE.Vector3(-0.15, 0.4, 0),
-      new THREE.Vector3(-1.1, -1.25, 0),
-      new THREE.Vector3(1.05, -2.85, 0)
+      new THREE.Vector3(-1.1, 4.05, 0),
+      new THREE.Vector3(1.1, 2.45, 0),
+      new THREE.Vector3(-0.15, 0.85, 0),
+      new THREE.Vector3(-1.1, -0.75, 0),
+      new THREE.Vector3(1.05, -2.25, 0)
     ];
 
     const GALAXY_DEFS = [
@@ -2178,7 +2397,12 @@
     const leftGalCode = document.getElementById('leftGalCode');
     const leftGalTitle = document.getElementById('leftGalTitle');
     const leftGalDesc = document.getElementById('leftGalDesc');
-    const interiorConsole = document.getElementById('interiorConsole');
+    const consoleScroll = document.getElementById('consoleScroll');
+    const gDots = document.querySelectorAll('.g-dot');
+    const navCounterDesktop = document.getElementById('navCounterDesktop');
+    const navCounterMobile = document.getElementById('navCounterMobile');
+    const nextGalLabel = document.getElementById('nextGalLabel');
+    const SHORT_NAMES = ['Định Vị', 'Mô Hình Show', 'DOME 360°', 'Đại Sứ DOMI', 'Marketing & Liên Hệ'];
 
     // hostGalaxy: thiên hà mà camera đang đứng (nơi bay vào từ toàn cảnh).
     // currentGalaxy: nội dung đang xem. Khi chuyển thiên hà ở bên trong, hành tinh mới được "ký sinh" lên đúng chỗ host bằng Venom.
@@ -2251,12 +2475,17 @@
       // Update UI Panes & HUD
       panes.forEach((p) => p.classList.toggle('active', parseInt(p.dataset.pane, 10) === idx));
       qBtns.forEach((b) => b.classList.toggle('active', b.dataset.g === String(idx)));
-      hudStatus.textContent = `INSIDE ${def.code} // ${def.title.toUpperCase()}`;
+      gDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      hudStatus.textContent = `ĐANG XEM: ${def.code} // ${def.title.toUpperCase()}`;
       leftGalCode.textContent = def.code;
       leftGalTitle.textContent = def.title;
       leftGalDesc.textContent = def.desc;
-      interiorConsole.scrollTop = 0;
-      document.getElementById('navCounter').innerHTML = `<b>0${idx + 1}</b> / 05`;
+      consoleScroll.scrollTop = 0;
+      const counterHtml = `<b>0${idx + 1}</b> / 05`;
+      navCounterDesktop.innerHTML = counterHtml;
+      navCounterMobile.innerHTML = counterHtml;
+      const nextIdx = (idx + 1) % 5;
+      nextGalLabel.textContent = idx === 4 ? 'Về Thiên hà 01' : `Tiếp: ${SHORT_NAMES[nextIdx]}`;
     }
 
     function returnToUniverse() {
@@ -2277,7 +2506,7 @@
       camTargetPos.set(0, 0.2, 11.8);
       camTargetLook.set(0, 0, 0);
       qBtns.forEach((b) => b.classList.toggle('active', b.dataset.g === 'overview'));
-      hudStatus.textContent = 'UNIVERSE OVERVIEW // CHỌN 1 TRONG 5 THIÊN HÀ ĐỂ KHÁM PHÁ';
+      hudStatus.textContent = 'TOÀN CẢNH 5 THIÊN HÀ • CHỌN 1 HÀNH TINH ĐỂ KHÁM PHÁ';
       hudHint.textContent = '[ KÉO CHUỘT ĐỂ XOAY VŨ TRỤ • ẤN VÀO THIÊN HÀ ĐỂ BAY VÀO ]';
       playWarpSound(false);
     }
@@ -2289,8 +2518,8 @@
     // 3b. LĂN CHUỘT / VUỐT ĐỂ SANG THIÊN HÀ KẾ — chuyển ngay theo mỗi cú vuốt/lăn (không bắt đợi morph xong), đi vòng 05 ↔ 01
     // ============================================================================
     const GESTURE_GAP_MS = 180; // khoảng ngắt giữa 2 cú vuốt trackpad/chuột
-    const WHEEL_TRIGGER = 28;   // cộng dồn đủ 28px là kích hoạt ngay
-    let lastWheelAt = 0, wheelAcc = 0, wheelUsed = false, wPeak = 0, wTrough = Infinity, wDecay = false, lastTrigAt = 0;
+    const WHEEL_TRIGGER = 36;   // cộng dồn đủ 36px là kích hoạt ngay
+    let lastWheelAt = 0, wheelAcc = 0, wheelUsed = false, wPeak = 0, wPrev = 0, wTrough = Infinity, wDecay = 0, wRise = 0, lastTrigAt = 0;
     let touchStart = null;
 
     function stepGalaxy(dir) {
@@ -2303,24 +2532,33 @@
     }
 
     window.addEventListener('wheel', (e) => {
-      const now = performance.now();
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1); // Firefox báo theo dòng
+      if (dy === 0) return; // bỏ qua nhịp rung ngang (deltaX) có deltaY = 0 để không làm tụt wTrough về 0
+      const now = performance.now(), dt = now - lastWheelAt;
       const abs = Math.abs(dy);
-      // 1 cú vuốt = đúng 1 thiên hà. Cú vuốt mới được nhận khi: ngắt tay > 180ms, đổi chiều,
-      // hoặc đang trôi quán tính (lực đã giảm < 50% đỉnh) mà lực bỗng vọt lên mạnh trở lại.
-      let fresh = now - lastWheelAt > GESTURE_GAP_MS || (wheelAcc !== 0 && abs > 4 && Math.sign(dy) !== Math.sign(wheelAcc));
+      const vel = abs * Math.min(1, 16 / Math.max(1, dt)); // chuẩn hoá theo frame 16ms để tránh vọt giả khi gộp frame 3D
+      // 1 cú vuốt = đúng 1 thiên hà. Mở khoá cú mới khi: ngắt tay > 180ms, đổi chiều,
+      // hoặc quán tính đã suy giảm sâu (>= 5 nhịp nhỏ) rồi vọt tăng liên tiếp >= 2 nhịp mạnh.
+      let fresh = dt > GESTURE_GAP_MS || (wheelAcc !== 0 && abs > 4 && Math.sign(dy) !== Math.sign(wheelAcc));
       if (!fresh && wheelUsed) {
-        if (abs > wPeak) wPeak = abs;                 // vẫn đang tăng lực của cú vuốt hiện tại
-        else if (abs < wPeak * 0.5) wDecay = true;    // đã sang pha trôi quán tính
-        if (wDecay) {
-          wTrough = Math.min(wTrough, abs);
-          if (now - lastTrigAt > 300 && abs >= 15 && abs > wTrough * 2.5 + 6) fresh = true;
+        if (vel <= wPrev) {
+          wRise = 0;
+          if (vel <= 10 && vel < wPeak * 0.4) { wTrough = vel; wDecay++; }
+        } else if (wDecay >= 5) {
+          if (vel > wPrev + 2) wRise++;
+          if (now - lastTrigAt > 450 && wRise >= 2 && vel >= 18 && vel > wTrough * 3 + 10) fresh = true;
+        } else {
+          wPeak = Math.max(wPeak, vel);
+          wTrough = Infinity;
+          wDecay = 0;
+          wRise = 0;
         }
       }
-      if (fresh) { wheelAcc = 0; wheelUsed = false; wPeak = 0; wTrough = Infinity; wDecay = false; }
+      if (fresh) { wheelAcc = 0; wheelUsed = false; wPeak = 0; wPrev = 0; wTrough = Infinity; wDecay = 0; wRise = 0; }
       lastWheelAt = now;
-      if (abs > wPeak) wPeak = abs;
-      if (currentGalaxy === null || wheelUsed || dy === 0) return;
+      wPrev = vel;
+      if (vel > wPeak) wPeak = vel;
+      if (currentGalaxy === null || wheelUsed) return;
       if (!consoleAllows(e.target.closest('.interior-console'))) { wheelAcc = 0; return; }
       wheelAcc += dy;
       if (Math.abs(wheelAcc) < WHEEL_TRIGGER) return;
@@ -2339,8 +2577,11 @@
       e.preventDefault();
       stepGalaxy(dir);
     });
-    document.getElementById('navPrevBtn').addEventListener('click', () => stepGalaxy(-1));
-    document.getElementById('navNextBtn').addEventListener('click', () => stepGalaxy(1));
+    document.getElementById('navPrevBtnDesktop').addEventListener('click', () => stepGalaxy(-1));
+    document.getElementById('navNextBtnDesktop').addEventListener('click', () => stepGalaxy(1));
+    document.getElementById('navPrevBtnMobile').addEventListener('click', () => stepGalaxy(-1));
+    document.getElementById('navNextBtnMobile').addEventListener('click', () => stepGalaxy(1));
+    gDots.forEach((dot) => dot.addEventListener('click', () => enterGalaxy(parseInt(dot.dataset.g, 10))));
 
     window.addEventListener('touchstart', (e) => {
       const t = e.touches[0];
@@ -2371,18 +2612,35 @@
     });
 
     document.getElementById('backUniverseBtn').addEventListener('click', returnToUniverse);
+    document.getElementById('mobileBackBtn').addEventListener('click', returnToUniverse);
     document.getElementById('homeLogoBtn').addEventListener('click', returnToUniverse);
-    document.getElementById('directContactBtn').addEventListener('click', () => enterGalaxy(4));
+    document.getElementById('startExploreBtn').addEventListener('click', () => enterGalaxy(0));
+    document.getElementById('directContactBtn').addEventListener('click', () => {
+      enterGalaxy(4);
+      requestAnimationFrame(() => {
+        const box = document.getElementById('contactBox');
+        if (box) {
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          box.classList.remove('contact-highlight');
+          void box.offsetWidth;
+          box.classList.add('contact-highlight');
+        }
+      });
+    });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && currentGalaxy !== null) returnToUniverse();
     });
-    const hashG = location.hash.match(/g=(\d)/);
-    if (hashG) enterGalaxy(+hashG[1]);
+    function syncFromHash() {
+      const m = location.hash.match(/g=(\d)/);
+      if (m) enterGalaxy(Math.min(4, Math.max(0, +m[1])));
+    }
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
 
     // Drag to rotate universe (or rotate the active galaxy when inside!)
     window.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.g-marker, .hud-top, .interior-console, .interior-left-hud')) return;
+      if (e.target.closest('.g-marker, .hud-top, .interior-console, .interior-left-hud, .back-universe-btn, .overview-start-btn')) return;
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
@@ -2649,13 +2907,22 @@
     // ============================================================================
     // 5. GALAXY 03 INTERACTIVE CONTROLS (DOME VIEW + DETENT ROTARY DIAL)
     // ============================================================================
-    // Galaxy 02: orb steps
+    // Galaxy 02: orb steps (hover + click/tap + keyboard)
     const orbDetail = document.getElementById('orbDetail');
-    document.querySelectorAll('.orb-step').forEach((el, i, all) => {
-      el.addEventListener('mouseenter', () => {
-        all.forEach((o) => o.classList.toggle('active', o === el));
-        orbDetail.textContent = el.dataset.detail;
-        playClick(200 + i * 40);
+    const allOrbs = [...document.querySelectorAll('.orb-step')];
+    function selectOrb(el, i) {
+      allOrbs.forEach((o) => o.classList.toggle('active', o === el));
+      orbDetail.textContent = el.dataset.detail;
+      playClick(200 + i * 40);
+    }
+    allOrbs.forEach((el, i) => {
+      el.addEventListener('mouseenter', () => selectOrb(el, i));
+      el.addEventListener('click', () => selectOrb(el, i));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectOrb(el, i);
+        }
       });
     });
 
@@ -2683,6 +2950,7 @@
         btn.classList.add('active');
         domeStageImg.src = btn.dataset.src;
         domeStageImg.classList.toggle('contain', btn.dataset.contain === 'true');
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         playClick(240);
       });
     });
@@ -2714,6 +2982,7 @@
     let curLayout = 0;
     const knobCtrl = document.getElementById('knobCtrl');
     const dialLbls = document.querySelectorAll('.dial-lbl');
+    const layoutPills = document.querySelectorAll('.layout-pill');
     const layoutThumb = document.getElementById('layoutThumb');
     const lCode = document.getElementById('lCode');
     const lTitle = document.getElementById('lTitle');
@@ -2724,6 +2993,7 @@
       const d = layoutData[i];
       knobCtrl.style.transform = `rotate(${d.deg}deg)`;
       dialLbls.forEach((l) => l.classList.toggle('active', parseInt(l.dataset.l, 10) === i));
+      layoutPills.forEach((p) => p.classList.toggle('active', parseInt(p.dataset.l, 10) === i));
       layoutThumb.src = d.img;
       lCode.textContent = d.code;
       lTitle.textContent = d.title;
@@ -2732,7 +3002,22 @@
     }
 
     knobCtrl.addEventListener('click', () => setLayout((curLayout + 1) % 3));
-    dialLbls.forEach((l) => l.addEventListener('click', () => setLayout(parseInt(l.dataset.l, 10))));
+    knobCtrl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setLayout((curLayout + 1) % 3);
+      }
+    });
+    dialLbls.forEach((l) => {
+      l.addEventListener('click', () => setLayout(parseInt(l.dataset.l, 10)));
+      l.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setLayout(parseInt(l.dataset.l, 10));
+        }
+      });
+    });
+    layoutPills.forEach((p) => p.addEventListener('click', () => setLayout(parseInt(p.dataset.l, 10))));
   </script>
 </body>
 </html>
