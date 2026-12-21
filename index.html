@@ -471,6 +471,129 @@
     }
     .mobile-only-btn, .mobile-step-group { display: none; }
 
+    /* Left-edge Metro-style QTE Arrow Prompts + Scroll/Trackpad Gesture Hint (Desktop inside galaxy) */
+    .qte-nav {
+      position: fixed;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .qte-key {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: rgba(12, 13, 20, 0.9);
+      border: 1px solid var(--hairline-bright);
+      box-shadow: 0 3px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.65);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      animation: qtePress 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .qte-key.qte-down {
+      animation-delay: 0.8s;
+    }
+    .qte-key::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      animation: qteRing 1.6s ease-out infinite;
+    }
+    .qte-key.qte-down::after {
+      animation-delay: 0.8s;
+    }
+    .qte-key:hover {
+      animation: none;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232, 201, 155, 0.14);
+    }
+    .qte-key:hover::after {
+      animation: none;
+      opacity: 0;
+    }
+    .qte-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    @keyframes qtePress {
+      0%, 55%, 100% {
+        transform: translateY(0);
+        border-color: var(--hairline-bright);
+        color: var(--text);
+        box-shadow: 0 3px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.65);
+      }
+      72% {
+        transform: translateY(2.5px);
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0.5px 0 rgba(232, 201, 155, 0.45), 0 3px 10px rgba(0, 0, 0, 0.7);
+      }
+    }
+    @keyframes qteRing {
+      0%, 55% { opacity: 0; transform: scale(0.92); }
+      72% { opacity: 0.65; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.32); }
+    }
+    .gesture-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .gesture-mouse {
+      width: 18px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline-bright);
+      background: rgba(12, 13, 20, 0.65);
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .gesture-dot {
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent);
+      position: absolute;
+      top: 5px;
+      animation: gestureScroll 1.8s ease-in-out infinite;
+    }
+    @keyframes gestureScroll {
+      0% { transform: translateY(0); opacity: 0.25; }
+      45% { transform: translateY(10px); opacity: 1; }
+      85% { transform: translateY(12px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 0; }
+    }
+    .gesture-lbl {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.2;
+    }
+
     /* Right side architectural inspection console with sticky footer bar */
     .interior-console {
       width: min(760px, 100%);
@@ -1028,7 +1151,7 @@
         padding: 0;
         display: block;
       }
-      .back-universe-btn, .interior-left-hud, .desktop-only-btn, .galaxy-dots, .nav-counter-desktop {
+      .back-universe-btn, .interior-left-hud, .qte-nav, .desktop-only-btn, .galaxy-dots, .nav-counter-desktop {
         display: none !important;
       }
       .mobile-only-btn {
@@ -1355,6 +1478,15 @@
     <button class="back-universe-btn" id="backUniverseBtn" type="button" title="Quay về bản đồ 5 thiên hà (ESC)">
       ← Vũ trụ (ESC)
     </button>
+
+    <div class="qte-nav" aria-label="Điều hướng nhanh lên xuống giữa 5 thiên hà">
+      <button class="qte-key qte-up" id="qtePrevBtn" type="button" title="Thiên hà trước (Phím ↑ / Cuộn lên)" aria-label="Thiên hà trước">↑</button>
+      <div class="gesture-hint" aria-hidden="true">
+        <div class="gesture-mouse"><span class="gesture-dot"></span></div>
+        <span class="gesture-lbl">CUỘN</span>
+      </div>
+      <button class="qte-key qte-down" id="qteNextBtn" type="button" title="Thiên hà kế tiếp (Phím ↓ / Cuộn xuống)" aria-label="Thiên hà kế tiếp">↓</button>
+    </div>
 
     <div class="interior-left-hud">
       <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.16em;" id="leftGalCode">
@@ -2578,6 +2710,8 @@
     });
     document.getElementById('navPrevBtnDesktop').addEventListener('click', () => stepGalaxy(-1));
     document.getElementById('navNextBtnDesktop').addEventListener('click', () => stepGalaxy(1));
+    document.getElementById('qtePrevBtn').addEventListener('click', () => stepGalaxy(-1));
+    document.getElementById('qteNextBtn').addEventListener('click', () => stepGalaxy(1));
     document.getElementById('navPrevBtnMobile').addEventListener('click', () => stepGalaxy(-1));
     document.getElementById('navNextBtnMobile').addEventListener('click', () => stepGalaxy(1));
     gDots.forEach((dot) => dot.addEventListener('click', () => enterGalaxy(parseInt(dot.dataset.g, 10))));
@@ -2639,7 +2773,7 @@
 
     // Drag to rotate universe (or rotate the active galaxy when inside!)
     window.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.g-marker, .hud-top, .interior-console, .interior-left-hud, .back-universe-btn, .overview-start-btn')) return;
+      if (e.target.closest('.g-marker, .hud-top, .interior-console, .interior-left-hud, .back-universe-btn, .overview-start-btn, .qte-nav')) return;
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
