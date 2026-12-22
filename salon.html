@@ -257,7 +257,16 @@
       transform: translateY(-50%) scale(1);
     }
 
-    body.portal-active {
+    .portal-toggle.loading {
+      border-color: rgba(125, 249, 255, 0.72);
+      box-shadow: 0 0 12px rgba(125, 249, 255, 0.35);
+    }
+    .portal-toggle.loading .toggle-thumb {
+      background: #7df9ff;
+    }
+
+    body.portal-active,
+    body.portal-transitioning {
       overflow: hidden !important;
     }
     body.portal-active .portal-toggle {
@@ -277,11 +286,19 @@
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: #030306;
+      background: transparent;
       display: none;
+    }
+    #portalStage.preloading,
+    #portalStage.clipping {
+      display: block;
+      pointer-events: none;
     }
     #portalStage.open {
       display: block;
+      pointer-events: auto;
+      clip-path: none !important;
+      -webkit-clip-path: none !important;
     }
     #universeFrame {
       width: 100%;
@@ -1978,7 +1995,7 @@
     </div>
   </div>
 
-  <!-- PORTAL LAYER (3D Universe iframe + Venom Transition Canvas) -->
+  <!-- PORTAL LAYER (3D Universe iframe + Neon Seam Canvas) -->
   <div id="portalStage"><iframe id="universeFrame" title="Vũ trụ 3D Thiên Hà Bao La"></iframe></div>
   <canvas id="venomPortalCanvas" aria-hidden="true"></canvas>
 
@@ -2431,7 +2448,7 @@
     })();
 
     // ============================================================================
-    // VENOM PORTAL SWITCH (Loang hữu cơ từ góc trên phải sang Vũ trụ 3D & ngược lại)
+    // VENOM PORTAL SWITCH (Loang hữu cơ 2D Simplex Noise lộ trực tiếp trang mới)
     // ============================================================================
     (function initVenomPortal() {
       const toggle = document.getElementById('portalToggle');
@@ -2452,7 +2469,7 @@
         }
       });
 
-      function wait3DReady(maxMs = 1800) {
+      function wait3DReady(maxMs = 3500) {
         return new Promise((resolve) => {
           let settled = false;
           const done = () => {
@@ -2466,6 +2483,53 @@
         });
       }
 
+      // Compact 2D Simplex Noise (organic Venom tendrils matching the 3D shader)
+      const F2 = 0.5 * (Math.sqrt(3) - 1);
+      const G2 = (3 - Math.sqrt(3)) / 6;
+      const GRAD2 = [[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+      const PERM = new Uint8Array(512);
+      (function seedNoise() {
+        const p = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) p[i] = i;
+        for (let i = 255; i > 0; i--) {
+          const j = (i * 73 + 41) % (i + 1);
+          const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+        }
+        for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+      })();
+
+      function snoise2D(xin, yin) {
+        const s = (xin + yin) * F2;
+        const i = Math.floor(xin + s);
+        const j = Math.floor(yin + s);
+        const t = (i + j) * G2;
+        const x0 = xin - (i - t);
+        const y0 = yin - (j - t);
+        const i1 = x0 > y0 ? 1 : 0;
+        const j1 = x0 > y0 ? 0 : 1;
+        const x1 = x0 - i1 + G2;
+        const y1 = y0 - j1 + G2;
+        const x2 = x0 - 1 + 2 * G2;
+        const y2 = y0 - 1 + 2 * G2;
+        const ii = i & 255;
+        const jj = j & 255;
+        const gi0 = PERM[ii + PERM[jj]] & 7;
+        const gi1 = PERM[ii + i1 + PERM[jj + j1]] & 7;
+        const gi2 = PERM[ii + 1 + PERM[jj + 1]] & 7;
+        let n0 = 0, n1 = 0, n2 = 0;
+        let t0 = 0.5 - x0 * x0 - y0 * y0;
+        if (t0 > 0) { t0 *= t0; n0 = t0 * t0 * (GRAD2[gi0][0] * x0 + GRAD2[gi0][1] * y0); }
+        let t1 = 0.5 - x1 * x1 - y1 * y1;
+        if (t1 > 0) { t1 *= t1; n1 = t1 * t1 * (GRAD2[gi1][0] * x1 + GRAD2[gi1][1] * y1); }
+        let t2 = 0.5 - x2 * x2 - y2 * y2;
+        if (t2 > 0) { t2 *= t2; n2 = t2 * t2 * (GRAD2[gi2][0] * x2 + GRAD2[gi2][1] * y2); }
+        return 70 * (n0 + n1 + n2);
+      }
+
+      function fbm2D(x, y) {
+        return 0.58 * snoise2D(x, y) + 0.28 * snoise2D(x * 2.1 + 4.3, y * 2.1 - 2.7) + 0.14 * snoise2D(x * 4.3 - 1.9, y * 4.3 + 5.1);
+      }
+
       function sizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const w = window.innerWidth;
@@ -2476,75 +2540,93 @@
         return { w, h };
       }
 
-      function buildOrganicPath(cx, cy, baseR, t, ampScale) {
-        const steps = 144;
+      function buildOrganicPoints(cx, cy, baseR, tSec, ampScale) {
+        const count = 160;
+        const pts = new Array(count);
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2;
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          const n = fbm2D(ca * 2.1 + tSec * 0.42, sa * 2.1 - tSec * 0.34);
+          const ripple = Math.sin(a * 5 + tSec * 2.6) * 0.045;
+          const r = Math.max(0, baseR * (1 + (n * 0.24 + ripple) * ampScale));
+          pts[i] = [cx + ca * r, cy + sa * r];
+        }
+        return pts;
+      }
+
+      function pointsToSmoothSvgPath(pts) {
+        const n = pts.length;
+        let mx = (pts[n - 1][0] + pts[0][0]) * 0.5;
+        let my = (pts[n - 1][1] + pts[0][1]) * 0.5;
+        let d = `M${mx.toFixed(1)},${my.toFixed(1)}`;
+        for (let i = 0; i < n; i++) {
+          const curr = pts[i];
+          const next = pts[(i + 1) % n];
+          mx = (curr[0] + next[0]) * 0.5;
+          my = (curr[1] + next[1]) * 0.5;
+          d += ` Q${curr[0].toFixed(1)},${curr[1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
+        }
+        return d + ' Z';
+      }
+
+      function traceSmoothCanvasPath(pts) {
+        const n = pts.length;
         ctx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const a = (i / steps) * Math.PI * 2;
-          const n1 = Math.sin(a * 6 + t * 5.5) * 0.11;
-          const n2 = Math.sin(a * 11 - t * 4.2 + 1.4) * 0.06;
-          const n3 = Math.cos(a * 19 + t * 2.8) * 0.032;
-          const r = Math.max(0, baseR * (1 + (n1 + n2 + n3) * ampScale));
-          const x = cx + Math.cos(a) * r;
-          const y = cy + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        let mx = (pts[n - 1][0] + pts[0][0]) * 0.5;
+        let my = (pts[n - 1][1] + pts[0][1]) * 0.5;
+        ctx.moveTo(mx, my);
+        for (let i = 0; i < n; i++) {
+          const curr = pts[i];
+          const next = pts[(i + 1) % n];
+          mx = (curr[0] + next[0]) * 0.5;
+          my = (curr[1] + next[1]) * 0.5;
+          ctx.quadraticCurveTo(curr[0], curr[1], mx, my);
         }
         ctx.closePath();
       }
 
-      function drawSeam(neonColor, haloColor) {
+      function drawVenomSeam(pts, neonColor, haloColor) {
+        traceSmoothCanvasPath(pts);
         ctx.save();
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 10;
+        // 1. Dark symbiote shadow rim
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = 'rgba(6, 4, 14, 0.55)';
+        ctx.stroke();
+        // 2. Soft outer neon halo
+        ctx.shadowColor = haloColor;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 4.5;
         ctx.strokeStyle = haloColor;
         ctx.stroke();
+        // 3. Crisp inner neon filament
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = neonColor;
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = neonColor;
         ctx.stroke();
         ctx.restore();
       }
 
-      function animSweepIn(ox, oy, durMs, neonColor, haloColor) {
+      function animVenomReveal({ ox, oy, durMs, invert, neonColor, haloColor }) {
         return new Promise((resolve) => {
           const { w, h } = sizeCanvas();
-          const maxR = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) * 1.18;
+          const maxR = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) * 1.05;
           const t0 = performance.now();
           function step(now) {
             const p = Math.min(1, (now - t0) / durMs);
-            const e = 1 - Math.pow(1 - p, 2.3);
-            const tSec = now * 0.001;
-            ctx.clearRect(0, 0, w, h);
-            buildOrganicPath(ox, oy, e * maxR, tSec, 1 - Math.pow(p, 3));
-            ctx.fillStyle = '#040409';
-            ctx.fill();
-            drawSeam(neonColor, haloColor);
-            if (p < 1) requestAnimationFrame(step);
-            else resolve();
-          }
-          requestAnimationFrame(step);
-        });
-      }
+            const e = 1 - Math.pow(1 - p, 1.35);
+            const ampScale = 1 - Math.pow(p, 3.2);
+            const pts = buildOrganicPoints(ox, oy, e * maxR, now * 0.001, ampScale);
+            const blobD = pointsToSmoothSvgPath(pts);
+            const clipVal = invert ? `path(evenodd, "M0,0 H${w} V${h} H0 Z ${blobD}")` : `path("${blobD}")`;
+            stage.style.clipPath = clipVal;
+            stage.style.webkitClipPath = clipVal;
 
-      function animPartOut(ox, oy, durMs, neonColor, haloColor) {
-        return new Promise((resolve) => {
-          const { w, h } = sizeCanvas();
-          const maxR = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) * 1.18;
-          const t0 = performance.now();
-          function step(now) {
-            const p = Math.min(1, (now - t0) / durMs);
-            const e = Math.pow(p, 1.55);
-            const tSec = now * 0.001;
             ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#040409';
-            ctx.fillRect(0, 0, w, h);
-            ctx.save();
-            ctx.globalCompositeOperation = 'destination-out';
-            buildOrganicPath(ox, oy, e * maxR, tSec, 1 - Math.pow(p, 2.5));
-            ctx.fill();
-            ctx.restore();
-            buildOrganicPath(ox, oy, e * maxR, tSec, 1 - Math.pow(p, 2.5));
-            drawSeam(neonColor, haloColor);
+            if (p < 0.995) drawVenomSeam(pts, neonColor, haloColor);
+
             if (p < 1) requestAnimationFrame(step);
             else resolve();
           }
@@ -2558,41 +2640,61 @@
         const rect = toggle.getBoundingClientRect();
         const ox = rect.left + rect.width / 2;
         const oy = rect.top + rect.height / 2;
-
-        canvas.style.display = 'block';
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+        document.body.classList.add('portal-transitioning');
+
         if (target3D) {
-          const readyPromise = wait3DReady(1800);
+          // 1. Preload 3D silently behind zero-area clipPath (0 black flash!)
+          toggle.classList.add('loading');
+          stage.style.clipPath = 'circle(0px at 100% 0%)';
+          stage.style.webkitClipPath = 'circle(0px at 100% 0%)';
+          stage.className = 'preloading';
+          const readyPromise = wait3DReady(3500);
           frame.src = './index.html?portal=1';
-          if (!reduceMotion) {
-            await animSweepIn(ox, oy, 580, '#7df9ff', 'rgba(199, 125, 255, 0.4)');
-          }
           await readyPromise;
-          stage.classList.add('open');
-          document.body.classList.add('portal-active');
+          toggle.classList.remove('loading');
+
+          // 2. Flip switch visually and organically reveal live 3D from (ox, oy)
           toggle.setAttribute('aria-checked', 'true');
           toggle.setAttribute('title', 'Gạt để quay về Hồ sơ Nhà hát');
+          if (!reduceMotion) {
+            canvas.style.display = 'block';
+            stage.className = 'clipping';
+            await animVenomReveal({
+              ox, oy, durMs: 1700, invert: false,
+              neonColor: '#e0fbff', haloColor: 'rgba(199, 125, 255, 0.72)'
+            });
+          }
+
+          stage.style.clipPath = '';
+          stage.style.webkitClipPath = '';
+          stage.className = 'open';
+          document.body.classList.add('portal-active');
           is3D = true;
-          if (!reduceMotion) {
-            await animPartOut(ox, oy, 460, '#7df9ff', 'rgba(199, 125, 255, 0.34)');
-          }
         } else {
-          if (!reduceMotion) {
-            await animSweepIn(ox, oy, 520, '#f3dfb8', 'rgba(143, 23, 27, 0.42)');
-          }
-          stage.classList.remove('open');
-          frame.src = 'about:blank';
-          document.body.classList.remove('portal-active');
+          // 1. Organically peel back 3D from (ox, oy) to reveal Salon page underneath
           toggle.setAttribute('aria-checked', 'false');
           toggle.setAttribute('title', 'Gạt để mở Vũ trụ 3D');
-          is3D = false;
           if (!reduceMotion) {
-            await animPartOut(ox, oy, 440, '#f3dfb8', 'rgba(143, 23, 27, 0.34)');
+            canvas.style.display = 'block';
+            stage.className = 'clipping';
+            await animVenomReveal({
+              ox, oy, durMs: 1500, invert: true,
+              neonColor: '#f7e5c2', haloColor: 'rgba(217, 182, 126, 0.7)'
+            });
           }
+
+          stage.className = '';
+          stage.style.clipPath = '';
+          stage.style.webkitClipPath = '';
+          frame.src = 'about:blank';
+          document.body.classList.remove('portal-active');
+          is3D = false;
         }
 
         canvas.style.display = 'none';
+        document.body.classList.remove('portal-transitioning');
         busy = false;
       }
 

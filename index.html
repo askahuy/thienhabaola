@@ -3330,8 +3330,12 @@
       if (inside && isMobile && performance.now() - insideSince > 400) return;
       renderer.render(scene, camera);
       if (IS_PORTAL_EMBED && !window._portalReadySent) {
-        window._portalReadySent = true;
-        if (window.parent !== window) window.parent.postMessage('THIENHA_3D_READY', '*');
+        window._portalFrames = (window._portalFrames || 0) + 1;
+        if (window._portalFrames === 4) window._portalF4At = performance.now();
+        if (window._portalFrames >= 4 && (document.readyState === 'complete' || performance.now() - window._portalF4At > 450)) {
+          window._portalReadySent = true;
+          if (window.parent !== window) window.parent.postMessage('THIENHA_3D_READY', '*');
+        }
       }
     }
     animate();
