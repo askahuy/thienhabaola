@@ -2652,7 +2652,7 @@
           stage.className = 'preloading';
           const readyPromise = wait3DReady(3500);
           const tierParam = new URLSearchParams(location.search).get('tier');
-          frame.src = './index.html?portal=1&v=20261222' + (tierParam ? `&tier=${encodeURIComponent(tierParam)}` : '');
+          frame.src = './index.html?portal=1&v=20261222b' + (tierParam ? `&tier=${encodeURIComponent(tierParam)}` : '');
           await readyPromise;
           toggle.classList.remove('loading');
 
