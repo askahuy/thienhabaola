@@ -283,7 +283,7 @@
       min-height: 600px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
       text-align: center;
       overflow: hidden;
@@ -297,22 +297,38 @@
       object-fit: cover;
       object-position: center 44%;
       filter: contrast(1.06) saturate(0.88);
+      transform: scale(1);
+      transform-origin: center 46%;
+      will-change: transform;
     }
     .hero-wash {
       position: absolute;
       inset: 0;
       background:
         radial-gradient(ellipse 80% 70% at 50% 42%, rgba(28, 7, 10, 0.16) 0%, rgba(12, 6, 7, 0.72) 100%),
-        linear-gradient(180deg, rgba(12, 8, 8, 0.56) 0%, rgba(18, 6, 8, 0.18) 38%, rgba(22, 6, 8, 0.86) 80%, #24080a 100%);
+        linear-gradient(180deg, rgba(12, 8, 8, 0.74) 0%, rgba(18, 6, 8, 0.2) 38%, rgba(22, 6, 8, 0.86) 80%, #24080a 100%);
     }
     .hero-inner {
       position: relative;
       z-index: 2;
-      padding: 196px 24px 44px;
+      min-height: 600px;
+      padding: 48px 24px 40px;
       width: min(880px, 100%);
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       align-items: center;
+    }
+    .hero-headline-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-bottom-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
     }
     .hero-title {
       font-family: var(--serif);
@@ -331,7 +347,7 @@
       letter-spacing: 0.3em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 34px;
+      margin-bottom: 0;
       text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
     }
     .hero-specs {
@@ -1298,10 +1314,11 @@
         display: inline-flex;
       }
       .hero-poster {
-        min-height: 520px;
+        min-height: 540px;
       }
       .hero-inner {
-        padding: 130px 20px 36px;
+        min-height: 540px;
+        padding: 40px 20px 34px;
       }
       .hero-spec-div {
         display: none;
@@ -1427,33 +1444,37 @@
 
   <main id="top">
     <!-- HERO POSTER TOÀN CHIỀU NGANG (ẢNH SÂN KHẤU VÒM SÁNG RÕ) -->
-    <section class="hero-poster">
-      <img src="assets/dome-led-wide.webp" alt="Sân khấu vòm cầu LED 360° Thiên Hà Bao La" class="hero-photo" />
+    <section class="hero-poster" id="heroPoster">
+      <img src="assets/dome-led-wide.webp" alt="Sân khấu vòm cầu LED 360° Thiên Hà Bao La" class="hero-photo" id="heroPhoto" />
       <div class="hero-wash" aria-hidden="true"></div>
       <div class="hero-inner">
-        <h1 class="hero-title">Thiên Hà Bao La</h1>
-        <p class="hero-subtitle">Đêm Nhạc Doanh Nghiệp Độc Bản</p>
-
-        <div class="hero-specs tabular">
-          <div class="hero-spec-item">
-            <strong>Ø35m × 17,5m</strong>
-            <span>Vòm cầu LED 360°</span>
-          </div>
-          <div class="hero-spec-div" aria-hidden="true"></div>
-          <div class="hero-spec-item">
-            <strong>848 – 1.700 khách</strong>
-            <span>3 cấu hình linh hoạt</span>
-          </div>
-          <div class="hero-spec-div" aria-hidden="true"></div>
-          <div class="hero-spec-item">
-            <strong>8 cổng VIP</strong>
-            <span>Đón khách độc lập</span>
-          </div>
+        <div class="hero-headline-group">
+          <h1 class="hero-title">Thiên Hà Bao La</h1>
+          <p class="hero-subtitle">Đêm Nhạc Doanh Nghiệp Độc Bản</p>
         </div>
 
-        <div class="hero-actions">
-          <a href="#danh-muc" class="btn btn-ghost">Chương trình</a>
-          <button type="button" class="btn btn-crimson" id="heroBookBtn">Đặt show</button>
+        <div class="hero-bottom-group">
+          <div class="hero-specs tabular">
+            <div class="hero-spec-item">
+              <strong>Ø35m × 17,5m</strong>
+              <span>Vòm cầu LED 360°</span>
+            </div>
+            <div class="hero-spec-div" aria-hidden="true"></div>
+            <div class="hero-spec-item">
+              <strong>848 – 1.700 khách</strong>
+              <span>3 cấu hình linh hoạt</span>
+            </div>
+            <div class="hero-spec-div" aria-hidden="true"></div>
+            <div class="hero-spec-item">
+              <strong>8 cổng VIP</strong>
+              <span>Đón khách độc lập</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#danh-muc" class="btn btn-ghost">Chương trình</a>
+            <button type="button" class="btn btn-crimson" id="heroBookBtn">Đặt show</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2228,6 +2249,39 @@
         mobileMenuBtn.setAttribute('aria-expanded', 'false');
       });
     });
+
+    // Subtle scroll-zoom on Hero background photo
+    (function initHeroScrollZoom() {
+      const heroPoster = document.getElementById('heroPoster');
+      const heroPhoto = document.getElementById('heroPhoto');
+      if (!heroPoster || !heroPhoto || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      let targetScale = 1;
+      let currentScale = 1;
+      let rafId = 0;
+
+      function updateTarget() {
+        const heroH = heroPoster.offsetHeight || 600;
+        const progress = Math.min(1, Math.max(0, window.scrollY / heroH));
+        targetScale = 1 + progress * 0.14;
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      function tick() {
+        currentScale += (targetScale - currentScale) * 0.16;
+        if (Math.abs(targetScale - currentScale) < 0.0005) {
+          currentScale = targetScale;
+          heroPhoto.style.transform = `scale(${currentScale.toFixed(4)})`;
+          rafId = 0;
+          return;
+        }
+        heroPhoto.style.transform = `scale(${currentScale.toFixed(4)})`;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('scroll', updateTarget, { passive: true });
+      window.addEventListener('resize', updateTarget, { passive: true });
+    })();
   </script>
 </body>
 </html>
