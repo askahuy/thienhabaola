@@ -31,7 +31,22 @@ Người dùng mở `salon.html` trên điện thoại (`390×844` / `320px`) ho
 
 ---
 
+### User Story 4 - Công Tắc Minimalist Chuyển Sang Vũ Trụ 3D Bằng Hiệu Ứng Venom Loang Từ Góc Trên Phải (Priority: P2)
+Ở góc trên cùng bên phải của `salon.html`, có một công tắc gạt tối giản (`role="switch"`). Khi gạt công tắc sang trạng thái 3D, một dải năng lượng hữu cơ kiểu **Venom** loang dần từ đúng vị trí công tắc phủ qua toàn màn hình và vén mở ra không gian 3D tương tác (`index.html?portal=1`). Khi gạt ngược lại, sóng Venom cuộn về trả lại giao diện Nhà hát lịch sự và giải phóng hoàn toàn bộ nhớ WebGL.
+
+**Acceptance Scenarios**:
+1. **Given** người dùng đang ở giao diện Nhà hát (`salon.html`), **When** nhìn vào công tắc ở góc trên phải, **Then** nút trượt nằm bên trái, phần trống bên phải hiển thị icon văn bản nét mảnh phát sáng nhẹ.
+2. **Given** người dùng bấm gạt công tắc sang chế độ 3D, **When** hiệu ứng chạy, **Then** nút trượt chuyển sang phải, phần trống bên trái hiển thị icon thiên hà neon phát sáng nhẹ; sóng Venom loang từ góc trên phải phủ màn hình và vén mở ra Vũ trụ 3D (`index.html?portal=1`), đồng thời giữ công tắc nổi gọn ở góc trên phải để gạt quay lại bất cứ lúc nào.
+3. **Given** người dùng đang ở giao diện 3D và gạt công tắc ngược về chế độ Văn bản, **When** sóng Venom quét xong, **Then** giao diện Nhà hát hiện lại mượt mà và `iframe` WebGL được dọn về `about:blank` để không tốn GPU/RAM trên máy yếu.
+
+---
+
 ## 2. Functional Requirements
+
+- **FR-006 (Minimalist Neon Portal Switch & Venom Ripple)**:
+  - Công tắc pill tối giản (`#portalToggle`, `60×28px`, vùng chạm mở rộng `>= 44px` qua pseudo-element) đặt ở góc trên phải `.utility-right`; icon SVG văn bản (trạng thái Nhà hát) và icon SVG thiên hà (trạng thái 3D) hiển thị ở phần rãnh trống bên cạnh nút trượt với ánh sáng neon nhẹ.
+  - Chỉ khởi tạo `index.html?portal=1` trong `#universeFrame` khi người dùng gạt công tắc (Lazy Load), đảm bảo `salon.html` luôn đạt 0% tải WebGL khi mới mở.
+  - Khi `index.html` nhận `?portal=1`: tự động ẩn `#preloader`, chừa khoảng trống bên phải `.hud-top` cho công tắc và gửi `postMessage('THIENHA_3D_READY', '*')` sau frame WebGL đầu tiên.
 
 - **FR-001 (Velvet Theater Noir Palette & 2-Font Typography)**: Nền đen nhà hát sâu (`#0c0808`) kết hợp dải sáng đỏ rượu trầm (`#24080a` / `#1b0709`), đường kẻ mảnh nhẹ (`rgba(255,255,255,0.09)`), điểm nhấn vàng cổ điển tiết chế (`#c6a978`) và nút đỏ nhung (`#8f171b`). Tối đa 2 font sát `musiquedesalon.vn`: `Cormorant Garamond` regular `400` đứng thẳng (tiêu đề lớn & tên gói) và `Inter` (menu, thông số, nút bấm & nội dung). Không dùng 3D/WebGL, không dùng tím neon.
 - **FR-002 (Independent Files)**: Tạo mới `salon.html` và `salon-mobile.html`, tuyệt đối không sửa đổi `index.html` và `mobile-preview.html` (Option 1).

@@ -6,3 +6,6 @@
 - [x] **T4 [US2]**: Xây dựng khu vực Sơ đồ 3 cấu hình DOME 360° (`#so-do-vom`) + Quy trình 5 bước (`#quy-trinh`) + Modal Chi tiết gói show, chuyển đổi sơ đồ ghế ngồi và Form đăng ký tư vấn có validation & `mailto:` soạn sẵn.
 - [x] **T5 [US3]**: Xây dựng Footer 4 cột, tối ưu Mobile (`<= 860px`, chạm `>= 44px`, menu di động) và tạo trang giả lập `salon-mobile.html`.
 - [x] **T6 [Verify]**: Chạy `impeccable detect --json salon.html`, kiểm thử Desktop & Mobile bằng `playwright-cli`, sửa sạch mọi lỗi (nếu có), đánh dấu `[x]` và push lên `origin main`.
+- [x] **T7 [US4]**: Thêm hỗ trợ `?portal=1` trong `index.html` (bỏ preloader khi nhúng cổng, chừa chỗ góc phải `.hud-top`, phát sự kiện `THIENHA_3D_READY`).
+- [x] **T8 [US4]**: Thêm công tắc gạt minimalist icon văn bản / thiên hà phát sáng nhẹ ở góc trên phải `salon.html` và động cơ Canvas 2D vẽ sóng Venom loang từ tọa độ công tắc sang thế giới 3D & ngược lại.
+- [x] **T9 [Verify-Portal]**: Kiểm thử trực quan trên trình duyệt (Desktop & Mobile) hiệu ứng chuyển qua lại Salon ↔ 3D và kiểm tra 0 lỗi console.

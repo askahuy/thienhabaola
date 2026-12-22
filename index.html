@@ -1340,6 +1340,12 @@
         grid-template-columns: 1fr;
       }
     }
+    /* Portal embed mode (?portal=1): skip preloader & reserve top-right slot for parent toggle */
+    body.in-portal #preloader { display: none !important; }
+    body.in-portal .hud-top { padding-right: 78px; }
+    @media (max-width: 960px) {
+      body.in-portal .hud-top { padding-right: 70px; }
+    }
   </style>
 </head>
 <body>
@@ -1862,8 +1868,15 @@
     // ============================================================================
     // 0. PRELOADER
     // ============================================================================
+    const IS_PORTAL_EMBED = new URLSearchParams(location.search).get('portal') === '1';
+    if (IS_PORTAL_EMBED) document.body.classList.add('in-portal');
+
     (function initPreloader() {
       const pre = document.getElementById('preloader');
+      if (IS_PORTAL_EMBED) {
+        pre.classList.add('done');
+        return;
+      }
       const num = document.getElementById('preNum');
       const fill = document.getElementById('preFill');
       const pct = document.getElementById('prePct');
@@ -3316,6 +3329,10 @@
       // Điện thoại đang xem thông tin: màn hình thông tin che kín cảnh 3D -> khỏi vẽ (đỡ nóng máy, đỡ hao pin)
       if (inside && isMobile && performance.now() - insideSince > 400) return;
       renderer.render(scene, camera);
+      if (IS_PORTAL_EMBED && !window._portalReadySent) {
+        window._portalReadySent = true;
+        if (window.parent !== window) window.parent.postMessage('THIENHA_3D_READY', '*');
+      }
     }
     animate();
 
