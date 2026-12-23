@@ -16,17 +16,19 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      gap: 14px;
+      gap: 12px;
     }
     .toolbar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.12);
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .toolbar span {
       color: rgba(243,240,230,0.6);
@@ -51,8 +53,8 @@
     }
     .phone-shell {
       position: relative;
-      width: 390px;
-      height: 844px;
+      width: 414px;
+      height: 868px;
       border-radius: 48px;
       background: #000;
       padding: 12px;
@@ -92,17 +94,21 @@
       height: 100%;
       border: none;
       border-radius: 38px;
-      background: #050508;
+      background: #0a0708;
       display: block;
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span>Khung máy:</span>
-    <button class="active" onclick="setSize(390, 844, this)">iPhone 14/15 Pro (390×844)</button>
-    <button onclick="setSize(375, 667, this)">iPhone SE (375×667)</button>
-    <button onclick="setSize(430, 932, this)">iPhone Pro Max (430×932)</button>
+    <span>Trang:</span>
+    <button class="page-btn active" onclick="setPage('./index.html', this)">Trang chủ 2D</button>
+    <button class="page-btn" onclick="setPage('./merchandise.html', this)">Merchandise</button>
+    <button class="page-btn" onclick="setPage('./universe.html', this)">Vũ trụ 3D</button>
+    <span style="margin-left:8px;">Máy:</span>
+    <button class="size-btn active" onclick="setSize(390, 844, this)">390×844</button>
+    <button class="size-btn" onclick="setSize(375, 667, this)">375×667</button>
+    <button class="size-btn" onclick="setSize(430, 932, this)">430×932</button>
     <button onclick="reloadFrame()">↻ Tải lại</button>
   </div>
 
@@ -113,18 +119,23 @@
   </div>
 
   <script>
+    let currentPage = './index.html';
+    function setPage(page, btn) {
+      currentPage = page;
+      document.getElementById('frame').src = page;
+      document.querySelectorAll('.page-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
     function setSize(w, h, btn) {
       const shell = document.getElementById('shell');
       shell.style.width = (w + 24) + 'px';
       shell.style.height = (h + 24) + 'px';
-      document.querySelectorAll('.toolbar button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.size-btn').forEach((b) => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
     }
     function reloadFrame() {
-      const f = document.getElementById('frame');
-      f.src = './index.html?t=' + Date.now();
+      document.getElementById('frame').src = currentPage + '?t=' + Date.now();
     }
   </script>
 </body>
 </html>
-

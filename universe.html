@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THIÊN HÀ BAO LA — Khám Phá 5 Thiên Hà DOME 360°</title>
+  <link rel="icon" href="assets/logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030306;
+      --panel: rgba(9, 10, 16, 0.96);
+      --panel-solid: #0c0d14;
+      --hairline: rgba(255, 255, 255, 0.1);
+      --hairline-bright: rgba(255, 255, 255, 0.26);
+      --text: #f4f3ef;
+      --text-dim: rgba(244, 243, 239, 0.58);
+      --text-faint: rgba(244, 243, 239, 0.34);
+      --accent: #e8c99b;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Be Vietnam Pro', -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+
+
+    /* PRELOADER */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #030306;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px 40px;
+      transition: opacity 0.7s ease, visibility 0.7s;
+    }
+    #preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .pre-top, .pre-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .pre-num {
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: clamp(72px, 12vw, 144px);
+      line-height: 1;
+    }
+    .pre-track {
+      width: 100%;
+      height: 1px;
+      background: var(--hairline);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .pre-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      background: var(--text);
+      width: 0%;
+      transition: width 0.12s ease-out;
+    }
+
+    /* 3D WEBGL STAGE */
+    #webgl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: grab;
+    }
+    #webgl:active {
+      cursor: grabbing;
+    }
+
+    /* 3D GALAXY ANCHOR LABELS (Projected onto 2D screen coordinates) */
+    #galaxy-markers {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    body.in-galaxy #galaxy-markers {
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.in-galaxy .g-marker { pointer-events: none !important; } /* nhãn ẩn không được chặn kéo xoay */
+    .g-marker .g-reticle { display: none; } /* hành tinh 3D giờ là điểm neo, không cần vòng ngắm */
+
+    .g-marker {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s;
+    }
+    .g-marker:hover,
+    .g-marker.is-hovered {
+      transform: translate(-50%, 0) scale(1.08);
+      z-index: 30;
+    }
+    .g-reticle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.3s ease;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    }
+    .g-reticle::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      animation: spinReticle 18s linear infinite;
+    }
+    .g-core-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--g-color, #e8c99b);
+      box-shadow: 0 0 14px var(--g-color, #e8c99b);
+    }
+    .g-marker:hover .g-reticle,
+    .g-marker.is-hovered .g-reticle {
+      border-color: var(--g-color, #e8c99b);
+      box-shadow: 0 0 28px var(--g-color, #e8c99b);
+      transform: scale(1.12);
+    }
+    @keyframes spinReticle {
+      to { transform: rotate(360deg); }
+    }
+
+    .g-tag {
+      background: rgba(6, 7, 12, 0.92);
+      border: 1px solid var(--hairline-bright);
+      padding: 7px 14px;
+      text-align: center;
+      min-width: 190px;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .g-marker:hover .g-tag,
+    .g-marker.is-hovered .g-tag {
+      border-color: var(--g-color, #e8c99b);
+      background: rgba(14, 15, 24, 0.94);
+    }
+    .g-code {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      color: var(--g-color, #e8c99b);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .g-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .g-enter-hint {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-top: 3px;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .g-marker:hover .g-enter-hint,
+    .g-marker.is-hovered .g-enter-hint {
+      opacity: 1;
+      max-height: 20px;
+    }
+
+    /* COCKPIT EDGE-FRAME HUD */
+    .hud-frame {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin: 10px;
+    }
+    .hud-top, .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .brand-link img {
+      height: 30px;
+      width: auto;
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      border-left: 1px solid var(--hairline-bright);
+      padding-left: 12px;
+    }
+
+    /* Quick 5-Galaxy Bar in Top HUD */
+    .galaxy-quickbar {
+      display: flex;
+      background: rgba(8, 9, 14, 0.82);
+      border: 1px solid var(--hairline-bright);
+      padding: 3px;
+      gap: 2px;
+    }
+    .q-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 8px 13px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .q-btn:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+    }
+    .q-btn.active {
+      background: var(--text);
+      color: #030306;
+      font-weight: 600;
+    }
+
+    .tactile-btn {
+      background: var(--panel-solid);
+      border: 1px solid var(--hairline-bright);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.65);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .tactile-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tactile-btn.active {
+      border-color: var(--accent);
+      background: rgba(232, 201, 155, 0.12);
+    }
+    .tactile-btn.primary-cta {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #030306;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    .tactile-btn.primary-cta:hover {
+      background: #f4dfb8;
+      border-color: #f4dfb8;
+      color: #030306;
+      transform: translateY(-1px);
+    }
+    .tactile-btn.icon-btn {
+      background: rgba(12, 13, 20, 0.72);
+      border-color: var(--hairline);
+      color: var(--text-dim);
+      padding: 7px 12px;
+      gap: 7px;
+      box-shadow: none;
+    }
+    .tactile-btn.icon-btn:hover {
+      border-color: var(--hairline-bright);
+      color: var(--text);
+    }
+    .tactile-btn.icon-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(232, 201, 155, 0.12);
+    }
+    .tactile-btn.icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .led-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+    }
+    .tactile-btn.active .led-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* OVERVIEW CENTER BANNER (Visible only in Universe Overview) */
+    .universe-prompt {
+      position: fixed;
+      left: 38px;
+      bottom: 56px;
+      z-index: 20;
+      max-width: 440px;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    body.in-galaxy .universe-prompt {
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+    }
+    .prompt-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .prompt-h1 {
+      font-size: clamp(22px, 2.5vw, 36px);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .prompt-h1 em {
+      font-family: var(--sans);
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .prompt-sub {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+    .overview-cta-row {
+      margin-top: 12px;
+      pointer-events: none;
+    }
+    .overview-start-btn {
+      pointer-events: auto;
+    }
+    body.in-galaxy .overview-start-btn {
+      pointer-events: none;
+    }
+
+    /* INSIDE-GALAXY EXPLORATION VIEWPORT (Opens when flying into a galaxy) */
+    #galaxy-interior {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 76px 38px 64px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+    }
+    body.in-galaxy #galaxy-interior {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Back button pinned top-left under brand logo so it never overlaps the 3D planet */
+    .back-universe-btn {
+      position: fixed;
+      top: 76px;
+      left: 38px;
+      z-index: 45;
+      background: rgba(12, 13, 20, 0.85);
+      border: 1px solid var(--hairline-bright);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 9px 16px;
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      pointer-events: auto;
+      transition: all 0.2s;
+    }
+    .back-universe-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #030306;
+      font-weight: 600;
+    }
+
+    /* Left side floating title inside the chosen galaxy */
+    .interior-left-hud {
+      position: fixed;
+      left: 38px;
+      bottom: 56px;
+      max-width: 380px;
+      pointer-events: none;
+    }
+    .mobile-only-btn, .mobile-step-group { display: none; }
+
+    /* Left-edge Metro-style QTE Arrow Prompts + Scroll/Trackpad Gesture Hint (Desktop inside galaxy) */
+    .qte-nav {
+      position: fixed;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .qte-key {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: rgba(12, 13, 20, 0.9);
+      border: 1px solid var(--hairline-bright);
+      box-shadow: 0 3px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.65);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      animation: qtePress 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .qte-key.qte-down {
+      animation-delay: 0.8s;
+    }
+    .qte-key::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      animation: qteRing 1.6s ease-out infinite;
+    }
+    .qte-key.qte-down::after {
+      animation-delay: 0.8s;
+    }
+    .qte-key:hover {
+      animation: none;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232, 201, 155, 0.14);
+    }
+    .qte-key:hover::after {
+      animation: none;
+      opacity: 0;
+    }
+    .qte-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    @keyframes qtePress {
+      0%, 55%, 100% {
+        transform: translateY(0);
+        border-color: var(--hairline-bright);
+        color: var(--text);
+      }
+      72% {
+        transform: translateY(2.5px);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+    }
+    @keyframes qteRing {
+      0%, 55% { opacity: 0; transform: scale(0.92); }
+      72% { opacity: 0.65; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.32); }
+    }
+    .gesture-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .gesture-mouse {
+      width: 18px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline-bright);
+      background: rgba(12, 13, 20, 0.65);
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .gesture-dot {
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent);
+      position: absolute;
+      top: 5px;
+      animation: gestureScroll 1.8s ease-in-out infinite;
+    }
+    @keyframes gestureScroll {
+      0% { transform: translateY(0); opacity: 0.25; }
+      45% { transform: translateY(10px); opacity: 1; }
+      85% { transform: translateY(12px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 0; }
+    }
+    .gesture-lbl {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Right side architectural inspection console with sticky footer bar */
+    .interior-console {
+      width: min(760px, 100%);
+      max-height: calc(100vh - 145px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--hairline-bright);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+      padding: 0;
+      user-select: text;
+      transform: translateX(22px);
+      will-change: transform, opacity;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.in-galaxy .interior-console {
+      transform: translateX(0);
+    }
+    .console-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 30px 32px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .console-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .console-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .console-footer-bar {
+      flex-shrink: 0;
+      border-top: 1px solid var(--hairline-bright);
+      background: rgba(8, 9, 15, 0.96);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .galaxy-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .g-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-bright);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .g-dot:hover {
+      border-color: var(--accent);
+    }
+    .g-dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .nav-counter-desktop {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-left: 6px;
+    }
+    .nav-counter-desktop b {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .galaxy-pane {
+      display: none;
+    }
+    .galaxy-pane.active {
+      display: block;
+      animation: fadePane 0.35s ease;
+    }
+    @keyframes fadePane {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pane-header {
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .pane-index {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .pane-title {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+    .pane-title em {
+      font-family: var(--sans);
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Hairline Grid inside Panes */
+    .hairline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--hairline-bright);
+      border-left: 1px solid var(--hairline-bright);
+      margin: 18px 0;
+    }
+    .h-cell {
+      border-right: 1px solid var(--hairline-bright);
+      border-bottom: 1px solid var(--hairline-bright);
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.015);
+      transition: background 0.2s;
+    }
+    .h-cell:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .h-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .h-cell h4 {
+      font-size: 15.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .h-cell p {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+
+    /* Interactive Optical Frame inside Galaxy 03 */
+    .optical-stage {
+      border: 1px solid var(--hairline-bright);
+      background: #06060a;
+      position: relative;
+      height: 270px;
+      overflow: hidden;
+      margin: 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .optical-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .optical-stage img.contain {
+      object-fit: contain;
+      padding: 14px;
+    }
+
+    /* Hardware Detent Rotary Dial inside Galaxy 03 */
+    .hardware-box {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 22px;
+      align-items: center;
+      border: 1px solid var(--hairline-bright);
+      background: rgba(5, 5, 9, 0.72);
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .dial-plate {
+      position: relative;
+      width: 165px;
+      height: 165px;
+      margin: 14px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1d1d26, #09090d 75%);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+      user-select: none;
+    }
+    .dial-knob {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #18181f, #2a2a36, #121217, #262632, #18181f);
+      border: 1px solid rgba(255,255,255,0.24);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .dial-mark {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 14px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .dial-lbl {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .dial-lbl.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .d-0 { top: -18px; left: 50%; transform: translateX(-50%); }
+    .d-1 { bottom: -16px; left: -24px; }
+    .d-2 { bottom: -16px; right: -24px; }
+
+    .dome-views {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dome-view-btn {
+      font-size: 11px;
+      padding: 7px 12px;
+      min-height: 34px;
+    }
+    .layout-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .layout-pill {
+      padding: 6px 12px;
+      min-height: 32px;
+      font-size: 11px;
+    }
+    .layout-detail-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .layout-detail-grid img {
+      width: 135px;
+      height: auto;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-bright);
+    }
+    .contact-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @keyframes contactPulse {
+      0% { box-shadow: 0 0 0 0 rgba(232, 201, 155, 0.5); }
+      60% { box-shadow: 0 0 0 10px rgba(232, 201, 155, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(232, 201, 155, 0); }
+    }
+    .contact-highlight {
+      animation: contactPulse 1.4s ease-out 1;
+    }
+
+    .pane-nav-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ===== ART LAYER (assets từ brand PDF) ===== */
+    #cosmos-bg {
+      position: fixed;
+      inset: -4%;
+      z-index: 0;
+      background: url('assets/bg-cosmos.webp') center / cover no-repeat;
+      opacity: 0.85;
+      will-change: transform, opacity;
+      transition: opacity 0.32s ease;
+    }
+    #cosmos-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('assets/bg-nebula-field.webp') center / cover no-repeat;
+      opacity: 0.25;
+    }
+    body.in-galaxy #cosmos-bg { opacity: 0.45; }
+    body.tier-low #cosmos-bg { will-change: auto; }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 45%, rgba(2, 2, 6, 0.75) 100%);
+    }
+
+    .hero-figure {
+      position: relative;
+      margin: 14px 0;
+      border: 1px solid var(--hairline-bright);
+      overflow: hidden;
+      aspect-ratio: 16 / 8;
+    }
+    .hero-figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.04);
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-figure:hover img { transform: scale(1.1); }
+    .hero-figure figcaption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 28px 14px 10px;
+      background: linear-gradient(transparent, rgba(3, 3, 8, 0.9));
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+    }
+
+    /* 5 bước dạng orb 3D */
+    .orb-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: relative;
+      gap: 6px;
+    }
+    .orb-steps::before {
+      content: "";
+      position: absolute;
+      left: 10%; right: 10%; top: 44px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(160, 140, 255, 0.6), transparent);
+    }
+    .orb-step {
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .orb-step img {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      filter: saturate(0.7) brightness(0.75);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s;
+    }
+    .orb-step:hover img, .orb-step.active img {
+      transform: translateY(-6px) scale(1.08);
+      filter: saturate(1.15) brightness(1.1) drop-shadow(0 0 18px rgba(120, 110, 255, 0.55));
+    }
+    .orb-step .h-num { display: block; margin-top: 4px; }
+    .orb-step h4 { font-size: 13px; font-weight: 500; margin-top: 2px; }
+    .orb-detail {
+      margin-top: 12px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 12px;
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      min-height: 44px;
+    }
+
+    /* DOMI stage */
+    .domi-stage {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      align-items: center;
+      border: 1px solid var(--hairline-bright);
+      padding: 18px;
+      background: url('assets/bg-stage-platform.webp') center 70% / cover no-repeat;
+      position: relative;
+    }
+    .domi-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 30%, rgba(4, 4, 10, 0.88) 60%);
+    }
+    .domi-stage > * { position: relative; }
+    .domi-figure {
+      height: 230px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .domi-figure img {
+      max-height: 210px;
+      max-width: 100%;
+      animation: domiFloat 4s ease-in-out infinite;
+      filter: drop-shadow(0 18px 24px rgba(80, 60, 255, 0.45));
+      transition: opacity 0.25s;
+    }
+    @keyframes domiFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .pose-btns {
+      display: inline-flex;
+      gap: 3px;
+      margin-top: 12px;
+      padding: 3px;
+      background: rgba(6, 7, 12, 0.85);
+      border: 1px solid var(--hairline-bright);
+      flex-wrap: wrap;
+    }
+    .pose-btns .domi-pose {
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      min-height: 36px;
+      padding: 6px 14px;
+    }
+    .pose-btns .domi-pose.active {
+      background: var(--text);
+      color: #030306;
+      font-weight: 600;
+    }
+
+    /* holo icons cho marketing levers */
+    .h-cell .holo {
+      height: 64px;
+      width: auto;
+      max-width: 120px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 10px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s;
+      filter: brightness(0.85);
+    }
+    .h-cell:hover .holo { transform: translateY(-4px) scale(1.06); filter: brightness(1.15) drop-shadow(0 0 14px rgba(90, 160, 255, 0.5)); }
+    /* ===== MOBILE (đặt cuối để ghi đè các style gốc) ===== */
+    @media (max-width: 960px) {
+      /* 1. KHUNG HUD TRÊN & ĐÁY TRÊN ĐIỆN THOẠI */
+      .hud-frame {
+        padding: 12px 14px;
+        margin: 0;
+        border: none;
+      }
+      .hud-top {
+        gap: 8px;
+      }
+      .brand-link img {
+        height: 24px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .galaxy-quickbar {
+        display: none; /* Quickbar ẩn trên mobile vì chật, thay bằng các nút điều hướng bên trong */
+      }
+      .hud-bottom {
+        display: none; /* Ẩn dòng chữ kỹ thuật dài ở đáy trên mobile để không đè lên thẻ giới thiệu */
+      }
+      #soundBtn {
+        padding: 0 11px;
+        min-width: 42px;
+        min-height: 38px;
+        justify-content: center;
+      }
+      #soundBtn .sound-label {
+        display: none;
+      }
+      #directContactBtn {
+        padding: 8px 14px;
+        font-size: 11px;
+        min-height: 38px;
+      }
+
+      /* 2. LỜI GIỚI THIỆU TOÀN CẢNH: chữ trơn trên nền gradient tối, không khung, không đoạn phụ */
+      .universe-prompt {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-width: none;
+        padding: 44px 20px max(24px, env(safe-area-inset-bottom));
+        background: linear-gradient(to top, rgba(4, 5, 9, 0.94) 40%, rgba(4, 5, 9, 0));
+      }
+      .prompt-eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        margin-bottom: 6px;
+      }
+      .prompt-h1 {
+        font-size: 20px;
+        line-height: 1.25;
+        margin-bottom: 0;
+      }
+      .prompt-sub { display: none; }
+      .overview-cta-row {
+        margin-top: 12px;
+      }
+      .overview-start-btn {
+        min-height: 42px;
+        padding: 10px 18px;
+      }
+
+      /* 3. NHÃN THIÊN HÀ: chữ nhỏ không khung */
+      .g-tag {
+        min-width: 0;
+        padding: 0;
+        background: none;
+        border: none;
+        white-space: nowrap;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+      }
+      .g-marker:hover .g-tag { background: none; }
+      .g-code {
+        font-size: 8.5px;
+        letter-spacing: 0.14em;
+        margin-bottom: 1px;
+      }
+      .g-title {
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .g-enter-hint { display: none !important; }
+
+      /* 4. BÊN TRONG THIÊN HÀ: chỉ hiện thông tin toàn màn hình, Bottom Dock nằm trong vùng ngón cái */
+      body.in-galaxy #galaxy-interior {
+        background: #06070c;
+      }
+      #galaxy-interior {
+        padding: 0;
+        display: block;
+      }
+      .back-universe-btn, .interior-left-hud, .qte-nav, .desktop-only-btn, .galaxy-dots, .nav-counter-desktop {
+        display: none !important;
+      }
+      .mobile-only-btn {
+        display: inline-flex !important;
+        min-height: 44px;
+        padding: 0 14px;
+      }
+      .mobile-step-group {
+        display: flex !important;
+        align-items: center;
+        gap: 6px;
+      }
+      .step-circle-btn {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        justify-content: center;
+        font-size: 18px;
+        border-radius: 50%;
+        box-shadow: none;
+      }
+      .nav-counter {
+        display: inline-block !important;
+        min-width: 58px;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        color: var(--text-dim);
+      }
+      .nav-counter b { color: var(--accent); font-weight: 600; }
+
+      .interior-console {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: none;
+        background: #06070c;
+        border: none;
+        border-top: 1px solid var(--hairline);
+        box-shadow: none;
+        transform: translateY(12px);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      body.in-galaxy .interior-console { transform: translateY(0); }
+      .console-scroll {
+        padding: 20px 18px 28px;
+      }
+      .console-scroll::-webkit-scrollbar { width: 0; }
+      .console-footer-bar {
+        padding: 10px 16px max(22px, calc(10px + env(safe-area-inset-bottom)));
+      }
+
+      /* 5. CÁC KHỐI NỘI DUNG CO GIÃN THEO MÀN HÌNH NHỎ */
+      .pane-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .pane-title {
+        font-size: 20px;
+      }
+      .hero-figure {
+        margin: 10px 0;
+        aspect-ratio: 16 / 9;
+      }
+      /* các lưới 3–5 cột bị bóp nghẹt trên màn hẹp: xếp 1 cột (lưới 5 ô gọn thành 2 cột) */
+      .hairline-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .hairline-grid[style*="repeat(5"] {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .merch-row {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      .grid-card {
+        padding: 14px;
+      }
+
+      /* Thiên hà 02: 5 bước xoay ngang dạng Carousel vuốt mượt */
+      .orb-steps {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        padding: 4px 2px 10px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .orb-steps::-webkit-scrollbar {
+        height: 3px;
+      }
+      .orb-steps::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .orb-steps::before {
+        display: none;
+      }
+      .orb-step {
+        flex: 0 0 74px;
+        scroll-snap-align: start;
+      }
+      .orb-step img {
+        width: 58px;
+        height: 58px;
+      }
+
+      /* Thiên hà 03: 7 nút góc nhìn 1 hàng cuộn ngang mượt & 3 layout DOME 360 */
+      .dome-views {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        gap: 8px;
+        padding-bottom: 6px;
+        margin: 0 -18px;
+        padding-left: 18px;
+        padding-right: 18px;
+        scrollbar-width: none;
+      }
+      .dome-views::-webkit-scrollbar {
+        display: none;
+      }
+      .dome-view-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 9px 14px;
+        font-size: 11px;
+        min-height: 40px;
+        scroll-snap-align: center;
+      }
+      .hardware-box {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 14px;
+      }
+      .layout-detail-grid {
+        grid-template-columns: 96px 1fr;
+        gap: 12px;
+      }
+      .layout-detail-grid img {
+        width: 96px;
+      }
+      .contact-actions {
+        width: 100%;
+      }
+      .contact-actions .tactile-btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+      }
+
+      /* Thiên hà 04: Sân khấu DOMI & bộ quà tặng */
+      .domi-stage {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 14px;
+        text-align: center;
+      }
+      .domi-figure {
+        height: 180px;
+        margin: 0 auto;
+      }
+      .domi-stage .tactile-btn {
+        margin: 2px;
+      }
+      .merch-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .merch-card {
+        padding: 10px 6px;
+      }
+      .merch-card img {
+        height: 52px;
+      }
+
+      /* Thiên hà 05: Form liên hệ */
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* Portal embed mode (?portal=1): skip preloader */
+    body.in-portal #preloader { display: none !important; }
+
+    /* Show Universe Overhaul Styles */
+    .domi-bio-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .domi-bio-head img {
+      width: 34px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(167, 139, 250, 0.45));
+    }
+    .domi-bio-list,
+    .left-show-meta {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+    .domi-bio-list li,
+    .left-show-meta li {
+      position: relative;
+      padding-left: 14px;
+    }
+    .domi-bio-list li::before,
+    .left-show-meta li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .left-show-meta strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .show-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-bright);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(232, 201, 155, 0.08);
+      white-space: nowrap;
+    }
+    .show-status-pill.coming {
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .show-info-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      padding: 12px 14px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .show-info-strip strong { color: var(--text); font-weight: 500; }
+    .media-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .media-filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .show-media-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--hairline-bright);
+      background: #050509;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .show-media-stage img,
+    .show-media-stage video,
+    .show-media-stage iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+      display: block;
+    }
+    .reel-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .reel-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.06);
+      transition: opacity 0.45s ease, transform 4.5s ease-out;
+    }
+    .reel-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(4,4,8,0.55) 0%, transparent 35%, rgba(4,4,8,0.78) 100%);
+      pointer-events: none;
+    }
+    .reel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .reel-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      padding: 4px 10px;
+      background: rgba(143, 23, 27, 0.88);
+      color: #fff;
+      border-radius: 999px;
+    }
+    .reel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .reel-play-btn {
+      min-height: 32px;
+      padding: 4px 12px;
+      font-size: 10.5px;
+    }
+    .media-caption {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+    .show-media-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .media-thumb-btn {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--hairline);
+      background: #07070c;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .media-thumb-btn:hover,
+    .media-thumb-btn.active {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+    .media-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-vid-tag {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      font-family: var(--mono);
+      font-size: 9px;
+      padding: 2px 6px;
+      background: rgba(143, 23, 27, 0.9);
+      color: #fff;
+    }
+    /* Portal Return Switch (mirrors index.html Hero Switch) */
+    .portal-return-switch {
+      position: relative;
+      width: 68px;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(22, 16, 20, 0.92), rgba(10, 7, 11, 0.96));
+      border: 1px solid rgba(232, 201, 155, 0.38);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 18px rgba(0, 0, 0, 0.55);
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+    }
+    .portal-return-switch:hover {
+      border-color: rgba(232, 201, 155, 0.82);
+      transform: translateY(-1px);
+    }
+    .portal-return-switch:active {
+      transform: translateY(0) scale(0.97);
+    }
+    .portal-return-switch .toggle-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fffcf5, #dfd1b8);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      z-index: 2;
+    }
+    .portal-return-switch[aria-checked="true"] .toggle-thumb {
+      transform: translateX(32px);
+      background: radial-gradient(circle at 35% 30%, #f4feff, #9ff6ff);
+    }
+    .portal-return-switch[aria-checked="true"]:hover .toggle-thumb {
+      transform: translateX(27px);
+    }
+    .portal-return-switch .t-icon {
+      position: absolute;
+      top: 50%;
+      width: 15px;
+      height: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .portal-return-switch .t-icon svg { width: 100%; height: 100%; }
+    .portal-return-switch .icon-galaxy {
+      left: 9px;
+      color: #a5f3fc;
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+    .portal-return-switch[aria-checked="false"] .icon-galaxy {
+      opacity: 0;
+      transform: translateY(-50%) scale(0.6);
+    }
+    .portal-return-switch .icon-home-star {
+      right: 9px;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(-50%) scale(0.6);
+    }
+    .portal-return-switch[aria-checked="false"] .icon-home-star {
+      opacity: 0.9;
+      transform: translateY(-50%) scale(1);
+    }
+    @media (max-width: 600px) {
+      .show-media-thumbs { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 0. PRELOADER -->
+  <div id="preloader">
+    <div class="pre-top">
+      <span>THIÊN HÀ BAO LA // 5-GALAXY INTERACTIVE SYSTEM</span>
+      <span>DOME 360° ARCHITECTURE</span>
+    </div>
+    <div class="pre-num" id="preNum">00</div>
+    <div>
+      <div class="pre-track"><div class="pre-fill" id="preFill"></div></div>
+      <div class="pre-meta">
+        <span id="preText">Generating 5 interactive spiral galaxies...</span>
+        <span id="prePct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. 3D WEBGL UNIVERSE STAGE -->
+  <div id="cosmos-bg"></div>
+  <canvas id="webgl"></canvas>
+  <div class="vignette"></div>
+
+  <!-- 2. 5 FLOATING GALAXY MARKERS IN 3D SPACE -->
+  <div id="galaxy-markers">
+    <div class="g-marker" data-g="0" style="--g-color: #e8c99b;">
+      <div class="g-reticle"><span class="g-core-dot"></span></div>
+      <div class="g-tag">
+        <div class="g-title">Bối Cảnh &amp; Định Vị</div>
+        <div class="g-enter-hint">[ CLICK ĐỂ ĐI VÀO THIÊN HÀ → ]</div>
+      </div>
+    </div>
+
+    <div class="g-marker" data-g="1" style="--g-color: #64dfdf;">
+      <div class="g-reticle"><span class="g-core-dot"></span></div>
+      <div class="g-tag">
+        <div class="g-title">Mô Hình Show &amp; Vận Hành</div>
+        <div class="g-enter-hint">[ CLICK ĐỂ ĐI VÀO THIÊN HÀ → ]</div>
+      </div>
+    </div>
+
+    <div class="g-marker" data-g="2" style="--g-color: #c77dff;">
+      <div class="g-reticle"><span class="g-core-dot"></span></div>
+      <div class="g-tag">
+        <div class="g-title">Không Gian Vòm &amp; 3 Layout</div>
+        <div class="g-enter-hint">[ CLICK ĐỂ ĐI VÀO THIÊN HÀ → ]</div>
+      </div>
+    </div>
+
+    <div class="g-marker" data-g="3" style="--g-color: #ff47b6;">
+      <div class="g-reticle"><span class="g-core-dot"></span></div>
+      <div class="g-tag">
+        <div class="g-title">Trải Nghiệm &amp; Đại Sứ DOMI</div>
+        <div class="g-enter-hint">[ CLICK ĐỂ ĐI VÀO THIÊN HÀ → ]</div>
+      </div>
+    </div>
+
+    <div class="g-marker" data-g="4" style="--g-color: #fbbf24;">
+      <div class="g-reticle"><span class="g-core-dot"></span></div>
+      <div class="g-tag">
+        <div class="g-title">Marketing, CSKH &amp; Liên Hệ</div>
+        <div class="g-enter-hint">[ CLICK ĐỂ ĐI VÀO THIÊN HÀ → ]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. COCKPIT EDGE-FRAME HUD -->
+  <div class="hud-frame">
+    <div class="hud-top">
+      <div class="brand-link" id="homeLogoBtn" title="Quay về toàn cảnh 5 Thiên Hà">
+        <img src="assets/logo.webp" alt="Thiên Hà Bao La" />
+        <span class="brand-sub">DOME 360° UNIVERSE</span>
+      </div>
+
+      <nav class="galaxy-quickbar" aria-label="Danh sách Show 3D">
+        <button class="q-btn active" data-g="overview">TẤT CẢ SHOW</button>
+        <button class="q-btn" data-g="0">01 / Show</button>
+        <button class="q-btn" data-g="1">02 / Show</button>
+        <button class="q-btn" data-g="2">03 / Show</button>
+        <button class="q-btn" data-g="3">04 / Show</button>
+        <button class="q-btn" data-g="4">05 / Show</button>
+      </nav>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="tactile-btn primary-cta" id="directContactBtn" type="button">
+          ĐẶT VÉ →
+        </button>
+        <button
+          class="portal-return-switch"
+          id="homeReturnBtn"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          aria-label="Quay về Trang chủ 2D"
+          title="Gạt để về Trang chủ"
+        >
+          <span class="t-icon icon-galaxy" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4.2" />
+              <ellipse cx="12" cy="12" rx="10.2" ry="3.4" transform="rotate(-24 12 12)" />
+              <circle cx="19" cy="5.5" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span class="toggle-thumb" aria-hidden="true"></span>
+          <span class="t-icon icon-home-star" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 14.9 9.1 22 12 14.9 14.9 12 22 9.1 14.9 2 12 9.1 9.1 12 2" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.08em;">
+        TRẠNG THÁI: <strong id="hudStatus" style="color: var(--accent);">TOÀN CẢNH 5 THIÊN HÀ • CHỌN 1 HÀNH TINH ĐỂ KHÁM PHÁ</strong>
+      </div>
+      <div id="hudHint" style="font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.08em;">
+        [ KÉO CHUỘT ĐỂ XOAY VŨ TRỤ • ẤN VÀO THIÊN HÀ ĐỂ BAY VÀO ]
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. UNIVERSE OVERVIEW PROMPT (Bottom Left: Domi Bio) -->
+  <div class="universe-prompt">
+    <div class="prompt-eyebrow" id="domiBioEyebrow">ĐẠI SỨ DU HÀNH // DOMI</div>
+    <div class="domi-bio-head">
+      <img src="assets/domi.webp" alt="Domi" />
+      <h1 class="prompt-h1" style="margin-bottom: 0;" id="domiBioHeading">Giới thiệu về <em>Domi</em></h1>
+    </div>
+    <ul class="domi-bio-list" id="domiBioList">
+      <li>Domi zai phố - 1 tuổi</li>
+      <li>HKTT: THBL</li>
+      <li>Nhóm máu: phiêu lưu</li>
+      <li>Tính cách: Tò mò, giàu cảm xúc, mê âm nhạc</li>
+    </ul>
+    <div class="overview-cta-row">
+      <button class="tactile-btn primary-cta overview-start-btn" id="startExploreBtn" type="button">
+        Khám phá Show 01 →
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. INTERIOR EXPLORATION CONSOLE (Revealed when inside a galaxy) -->
+  <div id="galaxy-interior">
+    <button class="back-universe-btn" id="backUniverseBtn" type="button" title="Quay về bản đồ 5 thiên hà (ESC)">
+      ← Vũ trụ (ESC)
+    </button>
+
+    <div class="qte-nav" aria-label="Điều hướng nhanh lên xuống giữa 5 thiên hà">
+      <button class="qte-key qte-up" id="qtePrevBtn" type="button" title="Thiên hà trước (Phím ↑ / Cuộn lên)" aria-label="Thiên hà trước">↑</button>
+      <div class="gesture-hint" aria-hidden="true">
+        <div class="gesture-mouse"><span class="gesture-dot"></span></div>
+        <span class="gesture-lbl">CUỘN</span>
+      </div>
+      <button class="qte-key qte-down" id="qteNextBtn" type="button" title="Thiên hà kế tiếp (Phím ↓ / Cuộn xuống)" aria-label="Thiên hà kế tiếp">↓</button>
+    </div>
+
+    <div class="interior-left-hud">
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.16em;" id="leftGalCode">
+        SHOW 01 // ĐANG MỞ BÁN
+      </div>
+      <h2 style="font-size: 26px; font-weight: 400; line-height: 1.2; margin: 6px 0 10px;" id="leftGalTitle">
+        Thông tin Show
+      </h2>
+      <ul class="left-show-meta" id="leftShowMeta"></ul>
+    </div>
+
+    <div class="interior-console" id="interiorConsole">
+      <div class="console-scroll" id="consoleScroll">
+        <div id="showConsoleContent"></div>
+      </div><!-- /.console-scroll -->
+
+      <div class="console-footer-bar" id="consoleFooterBar">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button class="tactile-btn mobile-only-btn" id="mobileBackBtn" type="button">← Vũ trụ</button>
+          <button class="tactile-btn desktop-only-btn" id="navPrevBtnDesktop" type="button" title="Thiên hà trước (phím ↑)">← Trước</button>
+        </div>
+
+        <div class="galaxy-dots" role="tablist" aria-label="Chọn nhanh 5 thiên hà">
+          <button class="g-dot active" data-g="0" type="button" aria-label="Thiên hà 01: Định Vị"></button>
+          <button class="g-dot" data-g="1" type="button" aria-label="Thiên hà 02: Mô Hình"></button>
+          <button class="g-dot" data-g="2" type="button" aria-label="Thiên hà 03: DOME 360°"></button>
+          <button class="g-dot" data-g="3" type="button" aria-label="Thiên hà 04: DOMI"></button>
+          <button class="g-dot" data-g="4" type="button" aria-label="Thiên hà 05: Marketing"></button>
+          <span class="nav-counter-desktop" id="navCounterDesktop"><b>01</b> / 05</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button class="tactile-btn active desktop-only-btn" id="navNextBtnDesktop" type="button" title="Thiên hà kế (phím ↓)">
+            <span id="nextGalLabel">Tiếp: Mô Hình Show</span> →
+          </button>
+          <div class="mobile-step-group">
+            <button class="tactile-btn step-circle-btn" id="navPrevBtnMobile" type="button" aria-label="Thiên hà trước">‹</button>
+            <span class="nav-counter" id="navCounterMobile"><b>01</b> / 05</span>
+            <button class="tactile-btn step-circle-btn" id="navNextBtnMobile" type="button" aria-label="Thiên hà kế tiếp">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA + THREE.JS -->
+  <script src="./site-data.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ============================================================================
+    // 0. PRELOADER
+    // ============================================================================
+    const IS_PORTAL_EMBED = new URLSearchParams(location.search).get('portal') === '1';
+    if (IS_PORTAL_EMBED) document.body.classList.add('in-portal');
+
+    (function initPreloader() {
+      const pre = document.getElementById('preloader');
+      if (IS_PORTAL_EMBED) {
+        pre.classList.add('done');
+        return;
+      }
+      const num = document.getElementById('preNum');
+      const fill = document.getElementById('preFill');
+      const pct = document.getElementById('prePct');
+      const steps = [18, 42, 68, 89, 96, 100];
+      let idx = 0;
+      function tick() {
+        const v = steps[idx];
+        num.textContent = v;
+        fill.style.width = v + '%';
+        pct.textContent = v + '%';
+        if (v === 100) {
+          setTimeout(() => pre.classList.add('done'), 220);
+          return;
+        }
+        idx++;
+        setTimeout(tick, 95);
+      }
+      setTimeout(tick, 70);
+    })();
+
+    // Audio disabled (no background/effect sound needed)
+    function playClick() {}
+    function playWarpSound() {}
+
+    // ============================================================================
+    // 2. 5-GALAXY 3D UNIVERSE ENGINE (Three.js + Adaptive 3-Tier Performance)
+    // ============================================================================
+    function detectInitialTier() {
+      const qTier = new URLSearchParams(location.search).get('tier');
+      if (qTier === 'low') return 2;
+      if (qTier === 'med') return 1;
+      if (qTier === 'high') return 0;
+
+      let gpuName = '';
+      try {
+        const probe = document.createElement('canvas');
+        probe.width = probe.height = 1;
+        const gl = probe.getContext('webgl', { powerPreference: 'high-performance' }) || probe.getContext('experimental-webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) gpuName = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+          const lose = gl.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+        }
+      } catch (_) {}
+
+      const isDiscreteOrStrong = /NVIDIA|GeForce|RTX|GTX|Radeon RX|Radeon Pro|Apple M\d|Intel.*Arc/i.test(gpuName);
+      const isWeakIGPU = /Intel.*(HD Graphics|UHD Graphics|Iris\(TM\) Graphics [56]|GMA|Celeron|Pentium|Atom)|SwiftShader|llvmpipe|Software|Basic Render|Mali-4|Mali-T|Adreno \(TM\) [345]/i.test(gpuName);
+      if (isWeakIGPU) return 2;
+
+      const isMedIGPU = /Iris\(R\) Xe|Iris\(TM\) Plus|Radeon\(TM\) Graphics|Vega [3678]|Adreno \(TM\) 6[123]/i.test(gpuName);
+      if (isMedIGPU) return 1;
+
+      const cores = navigator.hardwareConcurrency || 8;
+      const mem = navigator.deviceMemory || 8;
+      if (!isDiscreteOrStrong) {
+        if (mem <= 4 && cores <= 4) return 2;
+        if (window.matchMedia('(max-width: 960px)').matches && !/Apple GPU/i.test(gpuName)) return 1;
+        if (cores <= 4) return 1;
+      }
+      return 0;
+    }
+
+    let perfTier = detectInitialTier(); // 0 = HIGH, 1 = MED, 2 = LOW (i5-8U / UHD 620)
+    if (perfTier === 2) document.body.classList.add('tier-low');
+
+    const canvas = document.getElementById('webgl');
+    const useAA = perfTier === 0 || (perfTier === 1 && (window.devicePixelRatio || 1) < 1.5);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: useAA, alpha: true, powerPreference: 'high-performance' });
+    const maxPR = perfTier === 2 ? 1.0 : (perfTier === 1 ? 1.15 : 1.5);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPR);
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+
+    // Universe Group holds all 5 galaxies + constellation filaments
+    const universeGroup = new THREE.Group();
+    scene.add(universeGroup);
+
+    // Soft glow particle sprite
+    function createGlowSprite() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.25, 'rgba(255,245,255,0.85)');
+      g.addColorStop(0.65, 'rgba(180,140,255,0.22)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const starTex = createGlowSprite();
+
+    const LIGHT_BLEND = { blending: THREE.AdditiveBlending }; // chỉ dùng cho hạt sáng
+
+    // Metadata & 3D coordinates for the 5 Galaxies
+    const POS_DESKTOP = [
+      new THREE.Vector3(-5.2, 2.7, -1.2),
+      new THREE.Vector3(5.2, 2.3, -1.8),
+      new THREE.Vector3(0, 0.1, 1.4),
+      new THREE.Vector3(-5.3, -0.05, 0.2),
+      new THREE.Vector3(4.6, -2.3, 0.4)
+    ];
+    // Bố cục zích-zắc dọc cho màn hình điện thoại (portrait / vw <= 960) để thấy trọn vẹn cả 5 hành tinh
+    const POS_MOBILE = [
+      new THREE.Vector3(-1.1, 4.05, 0),
+      new THREE.Vector3(1.1, 2.45, 0),
+      new THREE.Vector3(-0.15, 0.85, 0),
+      new THREE.Vector3(-1.1, -0.75, 0),
+      new THREE.Vector3(1.05, -2.25, 0)
+    ];
+
+    const THBL_DATA = window.THBL_DATA || {};
+    const SHOW_LIST = THBL_DATA.shows || [];
+    const PLANET_THEMES = [
+      { rot: new THREE.Euler(0.45, 0.2, -0.3), coreColor: '#ffe5b4', midColor: '#e8c99b', rimColor: '#9d4edd', arms: 4 },
+      { rot: new THREE.Euler(-0.35, -0.25, 0.2), coreColor: '#e0fbfc', midColor: '#64dfdf', rimColor: '#3a0ca3', arms: 3 },
+      { rot: new THREE.Euler(0.52, 0, 0), coreColor: '#ffffff', midColor: '#c77dff', rimColor: '#3c096c', arms: 5 },
+      { rot: new THREE.Euler(0.38, 0.3, 0.25), coreColor: '#ffd6ff', midColor: '#ff47b6', rimColor: '#5a189a', arms: 4 },
+      { rot: new THREE.Euler(-0.42, 0.15, -0.28), coreColor: '#fff3b0', midColor: '#fbbf24', rimColor: '#7209b7', arms: 4 }
+    ];
+
+    const GALAXY_DEFS = PLANET_THEMES.map((theme, idx) => {
+      const s = SHOW_LIST[idx] || {};
+      return {
+        id: idx,
+        code: `${s.planetCode || `SHOW 0${idx + 1}`} // ${(s.statusLabel || 'SẮP MỞ BÁN').toUpperCase()}`,
+        title: s.title || `Show 0${idx + 1}`,
+        shortName: s.shortName || `0${idx + 1} / Show`,
+        artists: s.artists || 'Đang cập nhật nghệ sĩ',
+        datetime: s.datetime || 'Đang cập nhật thời gian',
+        venue: s.venue || 'Không gian Vòm DOME 360°',
+        priceFrom: s.priceFrom || 'Đang cập nhật',
+        status: s.status || 'coming_soon',
+        statusLabel: s.statusLabel || 'Sắp mở bán',
+        ticketUrl: s.ticketUrl || (THBL_DATA.brand && THBL_DATA.brand.ticketPlatformUrl) || 'https://1zone.vn/',
+        excerpt: s.excerpt || '',
+        media: s.media || [],
+        pos: POS_DESKTOP[idx].clone(),
+        ...theme
+      };
+    });
+
+    // Hydrate Domi Bio & Markers + Quickbar from site-data.js
+    (function hydrateShowLabels() {
+      const profile = THBL_DATA.domiProfile || {};
+      if (profile.eyebrow) document.getElementById('domiBioEyebrow').textContent = profile.eyebrow;
+      if (Array.isArray(profile.bullets)) {
+        document.getElementById('domiBioList').innerHTML = profile.bullets.map((b) => `<li>${b}</li>`).join('');
+      }
+      document.querySelectorAll('.g-marker').forEach((m, idx) => {
+        const g = GALAXY_DEFS[idx];
+        if (!g) return;
+        const titleEl = m.querySelector('.g-title');
+        if (titleEl) titleEl.textContent = g.title;
+      });
+      document.querySelectorAll('.q-btn[data-g]').forEach((btn) => {
+        if (btn.dataset.g === 'overview') return;
+        const idx = parseInt(btn.dataset.g, 10);
+        if (GALAXY_DEFS[idx]) btn.textContent = GALAXY_DEFS[idx].shortName;
+      });
+    })();
+
+    const galaxyMeshes = [];
+    const systems = []; // mỗi thiên hà: { system (vị trí), tilt (nhóm xoay bằng chuột), planet, fx }
+    const PTS_PER_GALAXY = perfTier === 2 ? 1050 : (perfTier === 1 ? 1500 : 2400);
+    const PT_SIZE = perfTier === 2 ? 0.049 : (perfTier === 1 ? 0.046 : 0.042);
+
+    GALAXY_DEFS.forEach((def, idx) => {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(PTS_PER_GALAXY * 3);
+      const colors = new Float32Array(PTS_PER_GALAXY * 3);
+
+      const cCore = new THREE.Color(def.coreColor);
+      const cMid = new THREE.Color(def.midColor);
+      const cRim = new THREE.Color(def.rimColor);
+      const maxR = idx === 2 ? 2.45 : 1.95; // Center galaxy (DOME 360) is slightly larger
+
+      for (let i = 0; i < PTS_PER_GALAXY; i++) {
+        const i3 = i * 3;
+        const t = i / PTS_PER_GALAXY;
+
+        if (idx === 2 && i > PTS_PER_GALAXY * 0.72) {
+          // For Galaxy 03 (DOME 360), add a geodesic dome crown above the spiral disc!
+          const dPhi = Math.acos(1 - ((i - PTS_PER_GALAXY * 0.72) / (PTS_PER_GALAXY * 0.28)));
+          const dTheta = i * 2.39996;
+          const dR = 1.45;
+          positions[i3] = dR * Math.sin(dPhi) * Math.cos(dTheta);
+          positions[i3 + 1] = dR * Math.cos(dPhi) * 0.85;
+          positions[i3 + 2] = dR * Math.sin(dPhi) * Math.sin(dTheta);
+        } else {
+          // Logarithmic spiral arms
+          const arm = i % def.arms;
+          const r = Math.pow(Math.random(), 0.78) * maxR;
+          const spin = r * 2.9;
+          const branch = (arm / def.arms) * Math.PI * 2;
+          const spread = (1 - r / (maxR * 1.15)) * 0.26 + 0.04;
+          positions[i3] = Math.cos(branch + spin) * r + (Math.random() - 0.5) * spread * 2;
+          positions[i3 + 1] = (Math.random() - 0.5) * (0.12 + r * 0.05);
+          positions[i3 + 2] = Math.sin(branch + spin) * r + (Math.random() - 0.5) * spread * 2;
+        }
+
+        const c = new THREE.Color();
+        const distRatio = Math.min(1, Math.hypot(positions[i3], positions[i3 + 2]) / maxR);
+        if (distRatio < 0.28) c.lerpColors(cCore, cMid, distRatio / 0.28);
+        else c.lerpColors(cMid, cRim, (distRatio - 0.28) / 0.72);
+
+        colors[i3] = c.r;
+        colors[i3 + 1] = c.g;
+        colors[i3 + 2] = c.b;
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: PT_SIZE,
+        map: starTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.75,
+        depthWrite: false,
+        ...LIGHT_BLEND
+      });
+
+      const points = new THREE.Points(geo, mat);
+      points.rotation.copy(def.rot);
+      points.userData = { galaxyId: idx };
+      const system = new THREE.Group();
+      system.position.copy(def.pos);
+      const tilt = new THREE.Group();
+      tilt.add(points);
+      system.add(tilt);
+      universeGroup.add(system);
+      galaxyMeshes.push(points);
+      systems.push({ system, tilt });
+    });
+
+    // ============================================================================
+    // 2b. HÀNH TINH 3D THẬT (thay ảnh 2D) — khối cầu shader + phụ kiện 3D riêng cho từng thiên hà
+    // ============================================================================
+    const NOISE_GLSL = `
+      vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+      vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+      vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+      vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+      float snoise(vec3 v){
+        const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+        vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+        vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+        vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+        i=mod289(i);
+        vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+        float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+        vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+        vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+        vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+        vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+        vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+        vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+        vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+        p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+        vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+        return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+      }
+      float fbm(vec3 p){ float a=0.53, s=0.0; for(int i=0;i<3;i++){ s+=a*snoise(p); p*=2.05; a*=0.5; } return s; }
+      float fbm2(vec3 p){ float s=0.55*snoise(p); p*=2.05; s+=0.28*snoise(p); return s; }
+    `;
+
+    const PLANET_VERT = `
+      varying vec2 vUv; varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
+      void main(){
+        vUv = uv;
+        vObj = normalize(position);
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vWorld = w.xyz;
+        vN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }
+    `;
+    const PLANET_FRAG_HD = `
+      uniform sampler2D uMap;
+      uniform vec3 uColC, uAtm, uCenter, uSeam;
+      uniform float uTime, uBump, uSpec, uRim, uSun, uContrast;
+      uniform float uMode, uLevel, uDir;
+      varying vec2 vUv; varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
+      void main(){
+        float seam = 0.0;
+        if (uMode != 0.0) {
+          vec3 rel = normalize(vWorld - uCenter);
+          #ifdef USE_SNOISE
+          float edge = rel.y * uDir
+            + snoise(rel * 1.8 + vec3(0.0, uTime * 0.35, 0.0)) * 0.14
+            + sin(atan(rel.z, rel.x) * 4.0 + uTime * 1.5) * 0.05;
+          #else
+          float az = atan(rel.z, rel.x);
+          float edge = rel.y * uDir
+            + sin(az * 3.0 + uTime * 1.6) * 0.08
+            + sin(az * 7.0 - rel.y * 5.0 - uTime * 1.1) * 0.05
+            + cos(rel.x * 5.5 + rel.z * 5.5) * 0.04;
+          #endif
+          float d = uLevel - edge;
+          if (uMode * d < 0.0) discard;
+          seam = exp(-abs(d) * 38.0);
+        }
+        vec3 N0 = normalize(vN);
+        vec3 V = normalize(cameraPosition - vWorld);
+        float fres = pow(1.0 - max(dot(N0, V), 0.0), 2.5);
+        vec3 lit;
+        if (uSun > 0.5) {
+          vec3 s1 = texture2D(uMap, vUv + vec2(uTime * 0.004, 0.0)).rgb;
+          vec3 s2 = texture2D(uMap, vUv + vec2(-uTime * 0.006, sin(uTime * 0.2 + vUv.x * 12.56637) * 0.003)).rgb;
+          vec3 col = mix(s1, s2, 0.18);
+          col = clamp((col - 0.5) * 1.12 + 0.5, 0.0, 1.0);
+          float limb = 1.0 - pow(1.0 - max(dot(N0, V), 0.0), 1.6) * 0.28;
+          lit = col * 1.18 * limb + uAtm * fres * (1.05 * uRim);
+        } else {
+          vec2 texel = vec2(1.0 / 2048.0, 1.0 / 1024.0);
+          vec3 texCol = texture2D(uMap, vUv).rgb;
+          vec3 cL = texture2D(uMap, vUv - vec2(texel.x, 0.0)).rgb;
+          vec3 cR = texture2D(uMap, vUv + vec2(texel.x, 0.0)).rgb;
+          vec3 cD = texture2D(uMap, vUv - vec2(0.0, texel.y)).rgb;
+          vec3 cU = texture2D(uMap, vUv + vec2(0.0, texel.y)).rgb;
+          vec3 avg = (cL + cR + cD + cU) * 0.25;
+          texCol = clamp(texCol + (texCol - avg) * 0.28, 0.0, 1.0);
+          texCol = clamp((texCol - 0.5) * uContrast + 0.5, 0.0, 1.0);
+          vec3 lum = vec3(0.299, 0.587, 0.114);
+          float dx = (dot(cR, lum) - dot(cL, lum)) * uBump * 2.4;
+          float dy = (dot(cU, lum) - dot(cD, lum)) * uBump * 2.4;
+          vec3 T = length(vec2(N0.x, N0.z)) > 1e-4 ? normalize(vec3(-N0.z, 0.0, N0.x)) : vec3(1.0, 0.0, 0.0);
+          vec3 B = cross(N0, T);
+          vec3 N = normalize(N0 - T * dx - B * dy);
+          vec3 L = normalize(vec3(0.65, 0.35, 0.68));
+          float diff = smoothstep(-0.08, 0.95, dot(N, L));
+          float wrap = dot(N, L) * 0.5 + 0.5;
+          lit = texCol * (0.12 + 0.90 * diff);
+          lit += uColC * pow(max(dot(reflect(-L, N), V), 0.0), 18.0) * uSpec;
+          lit += uAtm * fres * (0.22 + 0.85 * wrap) * uRim;
+          lit = lit / (1.0 + max(lit - 0.82, 0.0) * 0.45);
+        }
+        lit += uSeam * seam * 1.8;
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `;
+    const PLANET_FRAG_LITE = `
+      uniform sampler2D uMap;
+      uniform vec3 uColC, uAtm, uCenter, uSeam;
+      uniform float uTime, uSpec, uRim, uSun;
+      uniform float uMode, uLevel, uDir;
+      varying vec2 vUv; varying vec3 vObj; varying vec3 vWorld; varying vec3 vN;
+      void main(){
+        float seam = 0.0;
+        if (uMode != 0.0) {
+          vec3 rel = normalize(vWorld - uCenter);
+          float az = atan(rel.z, rel.x);
+          float edge = rel.y * uDir
+            + sin(az * 3.0 + uTime * 1.6) * 0.08
+            + sin(az * 7.0 - rel.y * 5.0 - uTime * 1.1) * 0.05
+            + cos(rel.x * 5.5 + rel.z * 5.5) * 0.04;
+          float d = uLevel - edge;
+          if (uMode * d < 0.0) discard;
+          seam = exp(-abs(d) * 38.0);
+        }
+        vec3 N = normalize(vN);
+        vec3 V = normalize(cameraPosition - vWorld);
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+        vec3 lit;
+        if (uSun > 0.5) {
+          vec3 col = texture2D(uMap, vUv + vec2(uTime * 0.004, 0.0)).rgb;
+          lit = col * 1.15 + uAtm * fres * (1.0 * uRim);
+        } else {
+          vec3 texCol = texture2D(uMap, vUv).rgb;
+          vec3 L = normalize(vec3(0.65, 0.35, 0.68));
+          float diff = smoothstep(-0.08, 0.95, dot(N, L));
+          float wrap = dot(N, L) * 0.5 + 0.5;
+          lit = texCol * (0.11 + 1.08 * diff);
+          lit += uColC * pow(max(dot(reflect(-L, N), V), 0.0), 18.0) * uSpec;
+          lit += uAtm * fres * (0.22 + 0.85 * wrap) * uRim;
+        }
+        lit += uSeam * seam * 1.8;
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `;
+    const ATM_VERT = `
+      varying vec3 vN; varying vec3 vV;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }
+    `;
+    const ATM_FRAG = `
+      uniform vec3 uAtm; uniform float uStrength; varying vec3 vN; varying vec3 vV;
+      void main(){ float k = clamp(-dot(vN, vV), 0.0, 1.0); float i = pow(k, 2.2) * 1.5 * uStrength; gl_FragColor = vec4(uAtm * i, i); }
+    `;
+    const RING_VERT = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const DISC_FRAG = `
+      uniform float uTime, uIn, uOut; uniform vec3 uColA, uColB; varying vec2 vP;
+      void main(){
+        float r = length(vP), a = atan(vP.y, vP.x);
+        float t = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
+        float arms = sin(a * 2.0 - log(r) * 9.0 + uTime * 0.9) * 0.5 + 0.5;
+        float grain = snoise(vec3(vP * 7.0, uTime * 0.15)) * 0.5 + 0.5;
+        float i = smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.6) * (0.35 + 0.45 * arms + 0.35 * grain);
+        gl_FragColor = vec4(mix(uColB, uColA, pow(t, 0.6)) * i * 1.5, i);
+      }
+    `;
+    const DISC_FRAG_LITE = `
+      uniform float uTime, uIn, uOut; uniform vec3 uColA, uColB; varying vec2 vP;
+      void main(){
+        float r = length(vP), a = atan(vP.y, vP.x);
+        float t = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
+        float arms = sin(a * 2.0 - log(r) * 9.0 + uTime * 0.9) * 0.5 + 0.5;
+        float grain = 0.5 + 0.5 * sin(a * 5.0 + r * 18.0 - uTime * 1.2);
+        float i = smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.6) * (0.35 + 0.45 * arms + 0.35 * grain);
+        gl_FragColor = vec4(mix(uColB, uColA, pow(t, 0.6)) * i * 1.5, i);
+      }
+    `;
+    const SATURN_FRAG_HD = `
+      uniform sampler2D uRingMap;
+      uniform float uIn, uOut, uPlanetR, uTime;
+      varying vec2 vP;
+      void main(){
+        float t = clamp((length(vP) - uIn) / (uOut - uIn), 0.0, 1.0);
+        vec4 rc = texture2D(uRingMap, vec2(t, 0.5));
+        float alpha = smoothstep(0.03, 0.42, rc.a);
+        float cassini = 1.0 - 0.88 * (smoothstep(0.555, 0.565, t) * (1.0 - smoothstep(0.618, 0.628, t)));
+        float encke = 1.0 - 0.72 * (smoothstep(0.858, 0.863, t) * (1.0 - smoothstep(0.872, 0.877, t)));
+        alpha *= cassini * encke;
+        float ringlets = 0.88 + 0.09 * sin(t * 260.0) + 0.06 * sin(t * 590.0 + 1.1) + 0.05 * sin(t * 118.0);
+        vec3 ringTone = mix(vec3(0.62, 0.49, 0.38), vec3(1.0, 0.96, 0.89), clamp(rc.a * 1.15, 0.0, 1.0));
+        vec3 col = mix(rc.rgb, ringTone, 0.55) * ringlets;
+        float a = atan(vP.y, vP.x);
+        col *= 0.96 + 0.06 * sin(a * 90.0 + t * 180.0 + uTime * 0.4);
+        float edge = smoothstep(0.0, 0.025, t) * (1.0 - smoothstep(0.96, 1.0, t));
+        float backMask = smoothstep(-0.05, 0.25, vP.y);
+        float cyl = 1.0 - smoothstep(uPlanetR * 0.78, uPlanetR * 1.08, abs(vP.x + vP.y * 0.45));
+        float shadow = 1.0 - 0.78 * backMask * cyl;
+        gl_FragColor = vec4(col * shadow, clamp(alpha * edge * 0.98, 0.0, 1.0));
+      }
+    `;
+    const SATURN_FRAG_LOW = `
+      uniform sampler2D uRingMap;
+      uniform float uIn, uOut;
+      varying vec2 vP;
+      void main(){
+        float t = clamp((length(vP) - uIn) / (uOut - uIn), 0.0, 1.0);
+        vec4 rc = texture2D(uRingMap, vec2(t, 0.5));
+        float edge = smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.95, 1.0, t));
+        float shadow = 0.55 + 0.45 * smoothstep(0.35, -0.35, vP.y);
+        gl_FragColor = vec4(rc.rgb * shadow, rc.a * edge * 0.92);
+      }
+    `;
+
+    // 5 thiên thể Hệ Mặt Trời (Thiên hà 03 = Mặt Trời; trừ Trái Đất):
+    // 01: Sao Mộc (Jupiter), 02: Sao Hải Vương (Neptune), 03: Mặt Trời (Sun), 04: Sao Hỏa (Mars), 05: Sao Thổ (Saturn)
+    const PLANETS = [
+      { r: 0.62, view: 3.7, map: 'jupiter.jpg', colC: '#ffdfb0', atm: '#f2c68c', bump: 0.35, spec: 0.12, rim: 0.55, sun: 0.0, contrast: 1.05 },
+      { r: 0.56, view: 4.2, map: 'neptune.jpg', colC: '#8ae8ff', atm: '#4cc9ff', bump: 0.25, spec: 0.18, rim: 0.85, sun: 0.0, contrast: 1.05 },
+      { r: 0.66, view: 4.0, map: 'sun.jpg',     colC: '#ffe49e', atm: '#ff8c1a', bump: 0.0,  spec: 0.0,  rim: 1.15, sun: 1.0, contrast: 1.0  },
+      { r: 0.56, view: 4.0, map: 'mars.jpg',    colC: '#ffad85', atm: '#ff7b4a', bump: 0.85, spec: 0.08, rim: 0.50, sun: 0.0, contrast: 1.08 },
+      { r: 0.58, view: 4.6, map: 'saturn.jpg',  colC: '#fff3c4', atm: '#e6c896', bump: 0.42, spec: 0.06, rim: 0.35, sun: 0.0, contrast: 1.32 }
+    ];
+
+    const timedMats = [];    // material có uTime
+    const planetMeshes = []; // để raycast click
+    const spinners = [];     // [object, trục, tốc độ] — phụ kiện tự quay
+    const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+    const col = (c) => ({ value: new THREE.Color(c) });
+
+    const texLoader = new THREE.TextureLoader();
+    const texCache = {};
+    function tex(name) {
+      if (!texCache[name]) texCache[name] = texLoader.load(`assets/${name}.webp`);
+      return texCache[name];
+    }
+    const MAX_ANISO = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
+    function loadPlanetTex(file) {
+      const key = `planets/${file}`;
+      if (!texCache[key]) {
+        const t = texLoader.load(`assets/${key}`);
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.ClampToEdgeWrapping;
+        t.minFilter = THREE.LinearMipmapLinearFilter;
+        t.magFilter = THREE.LinearFilter;
+        t.anisotropy = MAX_ANISO;
+        t.generateMipmaps = true;
+        texCache[key] = t;
+      }
+      return texCache[key];
+    }
+
+    const RING_SEGS = perfTier === 2 ? 96 : 180;
+    function glowRing(radius, color, opacity, tube = 0.005) {
+      return new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6, RING_SEGS), new THREE.MeshBasicMaterial({ color, opacity, ...ADD }));
+    }
+    function glowDot(size, color) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color, ...ADD }));
+      s.scale.set(size, size, 1);
+      return s;
+    }
+    function glowPoints(arr, size, color) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+      return new THREE.Points(g, new THREE.PointsMaterial({ size, map: starTex, color, ...ADD }));
+    }
+
+    let saturnRingMesh = null, saturnRingUniforms = null;
+    const ATTACH = [
+      // 01 ALPHA — vòng la bàn quỹ đạo đôi + vạch chia độ + mặt trăng nhỏ
+      (g, R) => {
+        const dial = new THREE.Group();
+        dial.rotation.set(Math.PI / 2 + 0.35, 0.2, 0);
+        dial.add(glowRing(R * 1.55, 0xe8c99b, 0.8));
+        const ticks = [];
+        for (let i = 0; i < 72; i++) {
+          const a = (i / 72) * Math.PI * 2, rr = R * (i % 6 ? 1.6 : 1.67);
+          ticks.push(Math.cos(a) * rr, Math.sin(a) * rr, 0);
+        }
+        dial.add(glowPoints(ticks, 0.03, 0xffe5b4));
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(R * 0.09, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe5b4 }));
+        moon.position.set(R * 1.55, 0, 0);
+        moon.add(glowDot(R * 0.5, 0xffcf8a));
+        dial.add(moon);
+        const outer = new THREE.Group();
+        outer.rotation.set(Math.PI / 2 - 0.55, -0.5, 0.3);
+        outer.add(glowRing(R * 1.8, 0x9d4edd, 0.65, 0.004));
+        spinners.push([dial, 'z', 0.004], [outer, 'z', -0.0025]);
+        g.add(dial, outer);
+      },
+      // 02 BETA — lõi tối + đĩa bồi tụ xoáy + vòng photon sáng
+      (g, R) => {
+        const m = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uIn: { value: R * 1.2 }, uOut: { value: R * 2.15 }, uColA: col('#3a0ca3'), uColB: col('#bdfcff') },
+          vertexShader: RING_VERT, fragmentShader: perfTier === 0 ? NOISE_GLSL + DISC_FRAG : DISC_FRAG_LITE, side: THREE.DoubleSide, ...ADD
+        });
+        timedMats.push(m);
+        const disc = new THREE.Mesh(new THREE.RingGeometry(R * 1.2, R * 2.15, perfTier === 2 ? 84 : 160, 1), m);
+        const photon = glowRing(R * 1.08, 0x9ffcff, 0.9, 0.006);
+        disc.rotation.x = photon.rotation.x = -Math.PI / 2 + 0.38;
+        g.add(disc, photon);
+      },
+      // 03 DOME 360° (Mặt Trời) — lưới vòm cầu geodesic + vành chân vòm với 8 cổng sáng vàng nắng
+      (g, R) => {
+        const cage = new THREE.Group();
+        const ico = new THREE.IcosahedronGeometry(R * 1.42, 2);
+        cage.add(new THREE.LineSegments(new THREE.WireframeGeometry(ico), new THREE.LineBasicMaterial({ color: 0xffbe55, opacity: 0.42, ...ADD })));
+        const pa = ico.attributes.position, seen = new Set(), nodes = [];
+        for (let i = 0; i < pa.count; i++) {
+          const k = `${pa.getX(i).toFixed(3)},${pa.getY(i).toFixed(3)},${pa.getZ(i).toFixed(3)}`;
+          if (!seen.has(k)) { seen.add(k); nodes.push(pa.getX(i), pa.getY(i), pa.getZ(i)); }
+        }
+        cage.add(glowPoints(nodes, 0.045, 0xffe6a3));
+        const base = glowRing(R * 1.42, 0xffbe55, 0.85, 0.006);
+        base.rotation.x = Math.PI / 2;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2, d = glowDot(R * 0.32, 0xffe6a3);
+          d.position.set(Math.cos(a) * R * 1.42, Math.sin(a) * R * 1.42, 0);
+          base.add(d);
+        }
+        spinners.push([cage, 'y', 0.0015]);
+        g.add(cage, base);
+      },
+      // 04 DELTA — vệ tinh ánh sáng chạy trên các quỹ đạo nghiêng + DOMI luôn đồng hành
+      (g, R) => {
+        for (let i = 0; i < 6; i++) {
+          const orbit = new THREE.Group();
+          orbit.rotation.set(Math.PI / 2 + Math.sin(i * 2.1) * 0.6, i * 0.9, i * 1.3);
+          const rr = R * (1.35 + i * 0.12);
+          orbit.add(glowRing(rr, 0xff8ad8, 0.16, 0.003));
+          const sat = new THREE.Mesh(new THREE.SphereGeometry(R * (0.035 + (i % 3) * 0.012), 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe3ff }));
+          sat.position.set(rr, 0, 0);
+          sat.add(glowDot(R * 0.38, 0xff47b6));
+          orbit.add(sat);
+          spinners.push([orbit, 'z', (0.004 + i * 0.0011) * (i % 2 ? -1 : 1)]);
+          g.add(orbit);
+        }
+      },
+      // 05 OMEGA — hệ vành đai Sao Thổ: máy khoẻ nét chi tiết (Cassini/Encke/micro-ringlets/bóng sau lưng), máy yếu giữ mờ nhẹ
+      (g, R, host) => {
+        const ringTex = loadPlanetTex('saturn_ring.png');
+        saturnRingUniforms = {
+          uRingMap: { value: ringTex }, uIn: { value: R * 1.24 }, uOut: { value: R * 2.42 },
+          uPlanetR: { value: R }, uTime: { value: 0 }
+        };
+        timedMats.push({ uniforms: saturnRingUniforms });
+        saturnRingMesh = new THREE.Mesh(
+          new THREE.RingGeometry(R * 1.24, R * 2.42, perfTier === 2 ? 96 : 256, 1),
+          new THREE.ShaderMaterial({
+            uniforms: saturnRingUniforms,
+            vertexShader: RING_VERT,
+            fragmentShader: perfTier === 2 ? SATURN_FRAG_LOW : SATURN_FRAG_HD,
+            side: THREE.DoubleSide, transparent: true, depthWrite: false
+          })
+        );
+        saturnRingMesh.rotation.x = -Math.PI / 2 + 0.38;
+        g.add(saturnRingMesh);
+        host.rotation.z = 0.32; // nghiêng cả hành tinh lẫn vành đai
+      }
+    ];
+
+    // Các hành tinh giờ đại diện cho các Show; Domi tự bay qua lại giữa các hành tinh
+    const COMPANIONS = [null, null, null, null, null];
+    const bobbers = []; // [sprite, y gốc] — lơ lửng nhẹ
+    function companionSprite([color, paths], R) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const tex = new THREE.CanvasTexture(c);
+      const img = new Image();
+      img.onload = () => {
+        const ctx = c.getContext('2d');
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+        ctx.drawImage(img, 32, 32, 192, 192);
+        ctx.drawImage(img, 32, 32, 192, 192); // vẽ 2 lớp cho quầng sáng đậm hơn
+        tex.needsUpdate = true;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, ...ADD }));
+      sp.scale.setScalar(R * 0.75);
+      sp.position.set(-R * 1.55, R * 1.2, R * 0.4); // phía trên bên trái: không đụng bảng chi tiết bên phải
+      bobbers.push([sp, sp.position.y]);
+      return sp;
+    }
+
+    function createPlanetMaterial(uniforms, tier) {
+      const frag = tier === 2 ? PLANET_FRAG_LITE
+        : (tier === 0 ? NOISE_GLSL + '#define USE_SNOISE\n' + PLANET_FRAG_HD : PLANET_FRAG_HD);
+      return new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: PLANET_VERT,
+        fragmentShader: frag
+      });
+    }
+
+    const planetUniforms = [];
+    const atmSegs = perfTier === 2 ? [24, 16] : [48, 32];
+    const sphereSegs = perfTier === 2 ? [36, 24] : (perfTier === 1 ? [48, 36] : [64, 48]);
+
+    systems.forEach((sys, idx) => {
+      const P = PLANETS[idx];
+      const uniforms = {
+        uTime: { value: 0 }, uMap: { value: loadPlanetTex(P.map) },
+        uColC: col(P.colC), uAtm: col(P.atm),
+        uBump: { value: P.bump }, uSpec: { value: P.spec }, uRim: { value: P.rim }, uSun: { value: P.sun }, uContrast: { value: P.contrast },
+        uMode: { value: 0 }, uLevel: { value: 0 }, uDir: { value: 1 },
+        uCenter: { value: new THREE.Vector3() }, uSeam: col(P.colC)
+      };
+      planetUniforms.push(uniforms);
+      timedMats.push({ uniforms });
+
+      const mat = createPlanetMaterial(uniforms, perfTier);
+      const g = new THREE.Group();
+      const planet = new THREE.Mesh(new THREE.SphereGeometry(P.r, sphereSegs[0], sphereSegs[1]), mat);
+      planet.userData = { galaxyId: idx };
+      const atmRadius = idx === 2 ? P.r * 1.28 : P.r * 1.2;
+      const atmStrength = idx === 2 ? 1.35 : 1.0;
+      const atm = new THREE.Mesh(new THREE.SphereGeometry(atmRadius, atmSegs[0], atmSegs[1]), new THREE.ShaderMaterial({
+        uniforms: { uAtm: col(P.atm), uStrength: { value: atmStrength } }, vertexShader: ATM_VERT, fragmentShader: ATM_FRAG, side: THREE.BackSide, ...ADD
+      }));
+      const acc = new THREE.Group(); // phụ kiện 3D: co lại / bung nở theo nhịp Venom
+      g.add(planet, atm, acc);
+      ATTACH[idx](acc, P.r, g);
+      if (COMPANIONS[idx]) acc.add(companionSprite(COMPANIONS[idx], P.r)); // nằm trong acc: co/nở theo Venom
+      sys.tilt.add(g);
+      Object.assign(sys, { group: g, planet, atm, acc });
+      sys.fx = [];
+      g.traverse((o) => { if (o.material && o.material.transparent) sys.fx.push(o); });
+      planetMeshes.push(planet);
+    });
+
+    function applyTier(newTier) {
+      if (newTier <= perfTier) return;
+      perfTier = newTier;
+      if (newTier === 2) {
+        document.body.classList.add('tier-low');
+        renderer.setPixelRatio(Math.min(pixelRatio, 1.0));
+        galaxyMeshes.forEach((m) => {
+          m.geometry.setDrawRange(0, Math.min(PTS_PER_GALAXY, 1050));
+          m.material.size = 0.049;
+        });
+        bgGeo.setDrawRange(0, Math.min(BG_PTS, 900));
+      } else if (newTier === 1) {
+        renderer.setPixelRatio(Math.min(pixelRatio, 1.15));
+      }
+      systems.forEach((sys, idx) => {
+        const oldMat = sys.planet.material;
+        sys.planet.material = createPlanetMaterial(planetUniforms[idx], newTier);
+        oldMat.dispose();
+      });
+      if (newTier === 2 && saturnRingMesh) {
+        const oldRingMat = saturnRingMesh.material;
+        saturnRingMesh.material = new THREE.ShaderMaterial({
+          uniforms: saturnRingUniforms, vertexShader: RING_VERT, fragmentShader: SATURN_FRAG_LOW,
+          side: THREE.DoubleSide, transparent: true, depthWrite: false
+        });
+        oldRingMat.dispose();
+      }
+    }
+
+    // ---- ART LAYERS: tinh vân nền (giữ lại) + DOMI. Hành tinh 2D cũ đã được thay bằng khối 3D ở trên ----
+    // [file, width, aspect(h/w), offset xyz, additive, opacity]
+    const GALAXY_ART = [
+      [['nebula-violet', 5.2, 0.95, [0, 0, -0.6], true, 0.55]],
+      [['nebula-cyan', 5.0, 0.91, [0, 0, -0.6], true, 0.6]],
+      [['nebula-magenta', 6.4, 1, [0, 0.2, -0.8], true, 0.5]],
+      [['nebula-violet', 5.0, 0.95, [0, 0, -0.6], true, 0.45]],
+      [['nebula-cyan', 5.0, 0.91, [0, 0, -0.6], true, 0.45]]
+    ];
+    const artGroups = GALAXY_DEFS.map((def, idx) => {
+      const g = new THREE.Group();
+      g.position.copy(def.pos);
+      GALAXY_ART[idx].forEach(([file, w, aspect, off, additive, op], li) => {
+        const m = new THREE.SpriteMaterial({
+          map: tex(file),
+          transparent: true,
+          opacity: op,
+          depthWrite: false,
+          blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
+        });
+        const sp = new THREE.Sprite(m);
+        sp.scale.set(w, w * aspect, 1);
+        sp.position.set(...off);
+        sp.userData = { baseScale: sp.scale.clone(), baseOp: op, layer: li, galaxyId: idx, file, baseY: off[1] };
+        g.add(sp);
+      });
+      universeGroup.add(g);
+      return g;
+    });
+    let hoveredGalaxy = null;
+
+    // Subtle constellation lines connecting the 5 galaxies
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      GALAXY_DEFS[0].pos, GALAXY_DEFS[2].pos,
+      GALAXY_DEFS[1].pos, GALAXY_DEFS[2].pos,
+      GALAXY_DEFS[3].pos, GALAXY_DEFS[2].pos,
+      GALAXY_DEFS[4].pos, GALAXY_DEFS[2].pos,
+      GALAXY_DEFS[0].pos, GALAXY_DEFS[1].pos,
+      GALAXY_DEFS[3].pos, GALAXY_DEFS[4].pos
+    ]);
+    const lineMat = new THREE.LineBasicMaterial({
+      color: 0xe8c99b,
+      transparent: true,
+      opacity: 0.12,
+      depthWrite: false // không ghi depth, tránh khoét vệt tối lên vành đai / tinh vân
+    });
+    const constellationLines = new THREE.LineSegments(lineGeo, lineMat);
+    universeGroup.add(constellationLines);
+
+    // ============================================================================
+    // 2c. DOMI TỰ ĐỘNG BAY DU HÀNH GIỮA CÁC HÀNH TINH SHOW
+    // ============================================================================
+    const domiTraveler = new THREE.Group();
+    const domiActorSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex('domi'),
+      transparent: true,
+      depthWrite: false
+    }));
+    domiActorSprite.scale.set(0.68, 0.68 * 1.28, 1);
+    const domiHaloSprite = glowDot(1.45, 0xa78bfa);
+    domiHaloSprite.position.z = -0.05;
+    domiTraveler.add(domiHaloSprite, domiActorSprite);
+    domiTraveler.renderOrder = 95;
+    universeGroup.add(domiTraveler);
+
+    const domiTrail = Array.from({ length: 6 }, (_, i) => {
+      const sp = glowDot(0.28 * (1 - i * 0.12), 0x7df9ff);
+      sp.material.opacity = 0.55 * (1 - i * 0.14);
+      universeGroup.add(sp);
+      return sp;
+    });
+
+    const DOMI_ROUTE = [0, 2, 1, 4, 3];
+    const domiPerch = new THREE.Vector3();
+    const domiFrom = new THREE.Vector3();
+    const domiTo = new THREE.Vector3();
+    const domiCtrl = new THREE.Vector3();
+    let domiRouteIdx = 0;
+    let domiPhase = 'hover'; // 'hover' | 'fly'
+    let domiPhaseStart = performance.now();
+
+    function getPlanetPerch(idx, outVec, isMobile) {
+      const p = systems[idx].system.position;
+      const R = PLANETS[idx].r * (isMobile ? 0.78 : 1.45);
+      const side = idx % 2 === 0 ? 1 : -1;
+      outVec.set(p.x + R * 1.48 * side, p.y + R * 0.85, p.z + R * 0.55);
+      return outVec;
+    }
+
+    getPlanetPerch(DOMI_ROUTE[0], domiTraveler.position, window.matchMedia('(max-width: 960px)').matches);
+    domiTrail.forEach((sp) => sp.position.copy(domiTraveler.position));
+    window.__thblDomiState = {
+      get pos() { return { x: domiTraveler.position.x, y: domiTraveler.position.y, z: domiTraveler.position.z }; },
+      get phase() { return domiPhase; }
+    };
+
+    function updateDomiFlight(now, dtSec, isMobile) {
+      const tSec = now * 0.001;
+      if (currentGalaxy !== null) {
+        const targetIdx = hostGalaxy !== null ? hostGalaxy : currentGalaxy;
+        getPlanetPerch(targetIdx, domiPerch, isMobile);
+        domiPerch.y += Math.sin(tSec * 2.2) * 0.06;
+        domiTraveler.position.lerp(domiPerch, 1 - Math.exp(-5.5 * dtSec));
+        domiActorSprite.material.rotation *= 0.9;
+      } else {
+        const elapsed = now - domiPhaseStart;
+        const fromIdx = DOMI_ROUTE[domiRouteIdx];
+        const nextRouteIdx = (domiRouteIdx + 1) % DOMI_ROUTE.length;
+        const toIdx = DOMI_ROUTE[nextRouteIdx];
+        getPlanetPerch(fromIdx, domiFrom, isMobile);
+        getPlanetPerch(toIdx, domiTo, isMobile);
+
+        if (domiPhase === 'hover') {
+          domiFrom.y += Math.sin(tSec * 2.4) * 0.07;
+          domiTraveler.position.lerp(domiFrom, 1 - Math.exp(-6.0 * dtSec));
+          domiActorSprite.material.rotation = Math.sin(tSec * 1.5) * 0.06;
+          if (elapsed > 2000) {
+            domiPhase = 'fly';
+            domiPhaseStart = now;
+          }
+        } else {
+          const u = Math.min(1, elapsed / 2400);
+          const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          domiCtrl.copy(domiFrom).lerp(domiTo, 0.5);
+          domiCtrl.y += 1.35;
+          domiCtrl.z += 0.9;
+          const inv = 1 - e;
+          domiTraveler.position.set(
+            inv * inv * domiFrom.x + 2 * inv * e * domiCtrl.x + e * e * domiTo.x,
+            inv * inv * domiFrom.y + 2 * inv * e * domiCtrl.y + e * e * domiTo.y,
+            inv * inv * domiFrom.z + 2 * inv * e * domiCtrl.z + e * e * domiTo.z
+          );
+          domiActorSprite.material.rotation = Math.sign(domiTo.x - domiFrom.x) * -0.18 * Math.sin(u * Math.PI);
+          if (u >= 1) {
+            domiRouteIdx = nextRouteIdx;
+            domiPhase = 'hover';
+            domiPhaseStart = now;
+          }
+        }
+      }
+
+      // Smooth stardust trail following Domi
+      let prev = domiTraveler.position;
+      domiTrail.forEach((sp, i) => {
+        sp.position.lerp(prev, 1 - Math.exp(-(12 - i * 1.2) * dtSec));
+        prev = sp.position;
+      });
+    }
+
+    // Deep background starfield (ambient stars scaled by hardware tier)
+    const BG_PTS = perfTier === 2 ? 900 : (perfTier === 1 ? 1400 : 2500);
+    const bgGeo = new THREE.BufferGeometry();
+    const bgPos = new Float32Array(BG_PTS * 3);
+    for (let i = 0; i < BG_PTS * 3; i++) {
+      bgPos[i] = (Math.random() - 0.5) * 45;
+    }
+    bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+    const bgMat = new THREE.PointsMaterial({
+      size: 0.04,
+      map: starTex,
+      color: 0xd8d4f2,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      ...LIGHT_BLEND
+    });
+    const bgStars = new THREE.Points(bgGeo, bgMat);
+    scene.add(bgStars);
+
+    // ============================================================================
+    // 3. CAMERA FLY-IN / WARP CONTROLLER & ORBIT DRAG
+    // ============================================================================
+    let currentGalaxy = null; // null = Overview of all 5 galaxies; 0..4 = Inside galaxy
+    const camTargetPos = new THREE.Vector3(0, 0.2, 11.8);
+    const camTargetLook = new THREE.Vector3(0, 0, 0);
+    const currentLook = new THREE.Vector3(0, 0, 0);
+    camera.position.copy(camTargetPos);
+
+    let isDragging = false;
+    let prevX = 0, prevY = 0;
+    let universeRotY = 0;
+    let universeRotX = 0.08;
+
+    const markers = document.querySelectorAll('.g-marker');
+    const qBtns = document.querySelectorAll('.q-btn');
+    const panes = document.querySelectorAll('.galaxy-pane');
+    const hudStatus = document.getElementById('hudStatus');
+    const hudHint = document.getElementById('hudHint');
+    const leftGalCode = document.getElementById('leftGalCode');
+    const leftGalTitle = document.getElementById('leftGalTitle');
+    const leftShowMeta = document.getElementById('leftShowMeta');
+    const showConsoleContent = document.getElementById('showConsoleContent');
+    const consoleScroll = document.getElementById('consoleScroll');
+    const gDots = document.querySelectorAll('.g-dot');
+    const navCounterDesktop = document.getElementById('navCounterDesktop');
+    const navCounterMobile = document.getElementById('navCounterMobile');
+    const nextGalLabel = document.getElementById('nextGalLabel');
+    const SHORT_NAMES = GALAXY_DEFS.map((g) => g.shortName);
+
+    let activeReelTimer = null;
+    function stopActiveMediaTimers() {
+      if (activeReelTimer) {
+        clearInterval(activeReelTimer);
+        activeReelTimer = null;
+      }
+    }
+
+    function openTicketFlow(show) {
+      const url = (show && show.ticketUrl && show.ticketUrl.startsWith('http'))
+        ? show.ticketUrl
+        : ((THBL_DATA.brand && THBL_DATA.brand.ticketPlatformUrl) || 'https://1zone.vn/');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderShowConsole(idx) {
+      stopActiveMediaTimers();
+      const show = GALAXY_DEFS[idx] || GALAXY_DEFS[0];
+      const mediaList = Array.isArray(show.media) ? show.media : [];
+      let currentFilter = 'all';
+      let currentMediaIdx = 0;
+
+      function getFilteredMedia() {
+        if (currentFilter === 'video') return mediaList.filter((m) => m.type === 'video' || m.type === 'youtube' || m.type === 'reel');
+        if (currentFilter === 'image') return mediaList.filter((m) => m.type === 'image');
+        return mediaList;
+      }
+
+      const isOnSale = show.status === 'on_sale';
+      showConsoleContent.innerHTML = `
+        <div class="pane-header">
+          <div>
+            <div class="pane-index">${show.code}</div>
+            <h3 class="pane-title">${show.title}</h3>
+          </div>
+          <span class="show-status-pill ${isOnSale ? '' : 'coming'}">${show.statusLabel}</span>
+        </div>
+
+        <div class="show-info-strip">
+          <div><strong>Tên show:</strong> ${show.title}</div>
+          <div><strong>Nghệ sĩ:</strong> ${show.artists}</div>
+          <div><strong>Thời gian:</strong> ${show.datetime}</div>
+          <div><strong>Giá vé từ:</strong> ${show.priceFrom}</div>
+        </div>
+
+        <div class="media-filter-bar">
+          <div class="media-filter-tabs" id="mediaFilterTabs">
+            <button type="button" class="tactile-btn active" data-mf="all">Tất cả</button>
+            <button type="button" class="tactile-btn" data-mf="video">Video</button>
+            <button type="button" class="tactile-btn" data-mf="image">Hình ảnh</button>
+          </div>
+          ${isOnSale
+            ? `<button type="button" class="tactile-btn primary-cta" id="consoleBookBtn">ĐẶT VÉ SHOW NÀY →</button>`
+            : `<button type="button" class="tactile-btn" disabled style="opacity:0.65;cursor:default;">SẮP MỞ BÁN</button>`}
+        </div>
+
+        <div class="show-media-stage" id="showMediaStage"></div>
+        <div class="media-caption" id="showMediaCaption"></div>
+        <div class="show-media-thumbs" id="showMediaThumbs"></div>
+        <p style="font-size: 13.5px; color: var(--text-dim); line-height: 1.6;">${show.excerpt}</p>
+      `;
+
+      const stageEl = document.getElementById('showMediaStage');
+      const captionEl = document.getElementById('showMediaCaption');
+      const thumbsEl = document.getElementById('showMediaThumbs');
+      const bookBtn = document.getElementById('consoleBookBtn');
+      if (bookBtn) bookBtn.addEventListener('click', () => openTicketFlow(show));
+
+      function renderActiveMedia() {
+        stopActiveMediaTimers();
+        const items = getFilteredMedia();
+        if (!items.length) {
+          stageEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-dim);font-size:13px;">Chưa có tư liệu cho mục này.</div>`;
+          captionEl.textContent = '';
+          thumbsEl.innerHTML = '';
+          return;
+        }
+        if (currentMediaIdx >= items.length) currentMediaIdx = 0;
+        const item = items[currentMediaIdx];
+
+        if (item.type === 'video' && item.src) {
+          stageEl.innerHTML = `<video src="${item.src}" poster="${item.thumb || ''}" controls playsinline></video>`;
+        } else if (item.type === 'youtube' && item.embedUrl) {
+          stageEl.innerHTML = `<iframe src="${item.embedUrl}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+        } else if (item.type === 'reel') {
+          const frames = item.frames && item.frames.length ? item.frames : [item.thumb || show.poster];
+          let fi = 0;
+          let playing = true;
+          stageEl.innerHTML = `
+            <div class="reel-frame">
+              <img id="reelFrameImg" src="${frames[0]}" alt="${item.label}" />
+              <div class="reel-overlay">
+                <div class="reel-top">
+                  <span class="reel-badge">VIDEO TRAILER // 360°</span>
+                  <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);" id="reelCounter">01 / 0${frames.length}</span>
+                </div>
+                <div class="reel-controls">
+                  <button type="button" class="tactile-btn reel-play-btn" id="reelToggleBtn">❚❚ TẠM DỪNG</button>
+                </div>
+              </div>
+            </div>
+          `;
+          const reelImg = document.getElementById('reelFrameImg');
+          const reelCtr = document.getElementById('reelCounter');
+          const reelBtn = document.getElementById('reelToggleBtn');
+          activeReelTimer = setInterval(() => {
+            if (!playing || !document.body.contains(reelImg)) return;
+            fi = (fi + 1) % frames.length;
+            reelImg.style.opacity = '0.35';
+            setTimeout(() => {
+              reelImg.src = frames[fi];
+              reelImg.style.opacity = '1';
+              reelCtr.textContent = `0${fi + 1} / 0${frames.length}`;
+            }, 180);
+          }, 2600);
+          reelBtn.addEventListener('click', () => {
+            playing = !playing;
+            reelBtn.textContent = playing ? '❚❚ TẠM DỪNG' : '▶ PHÁT TRAILER';
+          });
+        } else {
+          stageEl.innerHTML = `<img src="${item.src || item.thumb}" alt="${item.label || show.title}" />`;
+        }
+
+        captionEl.textContent = item.caption || item.label || '';
+        thumbsEl.innerHTML = items.map((m, i) => `
+          <button type="button" class="media-thumb-btn ${i === currentMediaIdx ? 'active' : ''}" data-mi="${i}" title="${m.label || ''}">
+            <img src="${m.thumb || m.src}" alt="${m.label || ''}" />
+            ${(m.type === 'video' || m.type === 'youtube' || m.type === 'reel') ? '<span class="thumb-vid-tag">VIDEO</span>' : ''}
+          </button>
+        `).join('');
+      }
+
+      document.getElementById('mediaFilterTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mf]');
+        if (!btn) return;
+        currentFilter = btn.dataset.mf;
+        currentMediaIdx = 0;
+        document.querySelectorAll('#mediaFilterTabs .tactile-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderActiveMedia();
+        playClick(220);
+      });
+
+      thumbsEl.addEventListener('click', (e) => {
+        const tb = e.target.closest('[data-mi]');
+        if (!tb) return;
+        currentMediaIdx = parseInt(tb.dataset.mi, 10);
+        renderActiveMedia();
+        playClick(250);
+      });
+
+      renderActiveMedia();
+    }
+
+    // hostGalaxy: thiên hà mà camera đang đứng (nơi bay vào từ toàn cảnh).
+    // currentGalaxy: nội dung đang xem. Khi chuyển thiên hà ở bên trong, hành tinh mới được "ký sinh" lên đúng chỗ host bằng Venom.
+    let hostGalaxy = null;
+    let insideSince = 0;
+    let morph = null; // { from, to, t0, dur }
+    const MORPH_MS = 800;
+    const morphCenter = new THREE.Vector3();
+
+    function setCamFor(hostIdx, viewIdx) {
+      const pos = systems[hostIdx].system.position, v = PLANETS[viewIdx].view;
+      camTargetPos.set(pos.x, pos.y + v * 0.24, pos.z + v);
+      camTargetLook.copy(pos);
+    }
+
+    function startMorph(from, to, dir) {
+      if (morph) finishMorph();
+      const A = systems[from], B = systems[to];
+      A.planet.scale.setScalar(1);                             // chốt hành tinh gốc về đúng cỡ chuẩn 1.0 trước khi đo
+      const rA = PLANETS[from].r;
+      systems[hostGalaxy].tilt.add(B.group);                   // đặt hành tinh mới vào đúng chỗ hành tinh đang đứng
+      B.planet.scale.setScalar((rA * 1.07) / PLANETS[to].r);   // dày hơn đúng 7% so với cỡ gốc (không bị nhân cộng dồn khi vuốt nhanh)
+      B.acc.scale.setScalar(0.001);
+      // dir +1 (tới): trào từ dưới lên; -1 (lùi): trùm từ trên xuống
+      [[A, -1], [B, 1]].forEach(([s, mode]) => {
+        const u = s.planet.material.uniforms;
+        u.uMode.value = mode;
+        u.uDir.value = dir;
+        u.uLevel.value = -1.25;
+        u.uSeam.value.copy(B.planet.material.uniforms.uColC.value);
+      });
+      morph = { from, to, t0: performance.now(), dur: MORPH_MS };
+    }
+
+    function finishMorph() {
+      const A = systems[morph.from], B = systems[morph.to];
+      [A, B].forEach((s) => {
+        s.planet.material.uniforms.uMode.value = 0;
+        s.atm.material.uniforms.uStrength.value = 1;
+        s.acc.scale.setScalar(1);
+      });
+      A.planet.scale.setScalar(1); // trả hành tinh cũ về cỡ gốc ngay lập tức
+      // Ẩn hành tinh cũ NGAY trong khung hình này (nếu đợi vòng render sau sẽ bị nháy lại 1 frame)
+      if (morph.from !== morph.to) A.group.visible = false;
+      morph = null;
+    }
+
+    // dir (tuỳ chọn): +1 tới / -1 lùi. Bấm menu thì suy ra từ số thứ tự; lăn chuột vòng 05 → 01 thì truyền +1
+    function enterGalaxy(idx, dir) {
+      const def = GALAXY_DEFS[idx];
+      if (currentGalaxy === null) {
+        // Từ toàn cảnh: bay camera vào thiên hà
+        hostGalaxy = idx;
+        insideSince = performance.now();
+        document.body.classList.add('in-galaxy');
+        universeRotY = 0; // reset góc xoay vũ trụ để vị trí thiên hà ổn định
+        universeRotX = 0;
+        setCamFor(idx, idx);
+        playWarpSound(true);
+        hudHint.textContent = '[ KÉO CHUỘT ĐỂ XOAY HÀNH TINH • VUỐT / LĂN CHUỘT HOẶC PHÍM ↑ ↓ ĐỂ ĐỔI THIÊN HÀ ]';
+      } else if (idx !== currentGalaxy) {
+        // Đang ở trong: biến hình Venom ngay tại chỗ, camera chỉ chỉnh nhẹ khoảng cách cho vừa hành tinh mới
+        const d = dir || (idx > currentGalaxy ? 1 : -1);
+        startMorph(currentGalaxy, idx, d);
+        setCamFor(hostGalaxy, idx);
+        playWarpSound(d > 0);
+      }
+      currentGalaxy = idx;
+
+      // Update UI Panes & HUD
+      renderShowConsole(idx);
+      qBtns.forEach((b) => b.classList.toggle('active', b.dataset.g === String(idx)));
+      gDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      hudStatus.textContent = `ĐANG XEM: ${def.title.toUpperCase()}`;
+      leftGalCode.textContent = def.code;
+      leftGalTitle.textContent = def.title;
+      leftShowMeta.innerHTML = `
+        <li><strong>Tên show:</strong> ${def.title}</li>
+        <li><strong>Nghệ sĩ:</strong> ${def.artists}</li>
+        <li><strong>Thời gian:</strong> ${def.datetime}</li>
+      `;
+      consoleScroll.scrollTop = 0;
+      const counterHtml = `<b>0${idx + 1}</b> / 05`;
+      navCounterDesktop.innerHTML = counterHtml;
+      navCounterMobile.innerHTML = counterHtml;
+      const nextIdx = (idx + 1) % 5;
+      nextGalLabel.textContent = idx === 4 ? 'Về Show 01' : `Tiếp: ${SHORT_NAMES[nextIdx]}`;
+    }
+
+    function returnToUniverse() {
+      if (currentGalaxy === null) return;
+      stopActiveMediaTimers();
+      if (morph) finishMorph();
+      if (currentGalaxy !== hostGalaxy) {
+        // Hành tinh đang xem không phải của host: dịch camera sang nhà của nó (cùng góc nhìn) rồi mới bay ra,
+        // để hành tinh trước mặt không bị đổi đột ngột
+        const delta = systems[currentGalaxy].system.position.clone().sub(systems[hostGalaxy].system.position);
+        camera.position.add(delta);
+        currentLook.add(delta);
+        systems[currentGalaxy].tilt.quaternion.copy(systems[hostGalaxy].tilt.quaternion);
+      }
+      systems.forEach((s) => { if (s.group.parent !== s.tilt) s.tilt.add(s.group); }); // trả mọi hành tinh về nhà
+      currentGalaxy = null;
+      hostGalaxy = null;
+      document.body.classList.remove('in-galaxy');
+      camTargetPos.set(0, 0.2, 11.8);
+      camTargetLook.set(0, 0, 0);
+      qBtns.forEach((b) => b.classList.toggle('active', b.dataset.g === 'overview'));
+      hudStatus.textContent = 'TOÀN CẢNH 5 THIÊN HÀ • CHỌN 1 HÀNH TINH ĐỂ KHÁM PHÁ';
+      hudHint.textContent = '[ KÉO CHUỘT ĐỂ XOAY VŨ TRỤ • ẤN VÀO THIÊN HÀ ĐỂ BAY VÀO ]';
+      playWarpSound(false);
+    }
+
+    window.enterGalaxy = enterGalaxy;
+    window.returnToUniverse = returnToUniverse;
+
+    // ============================================================================
+    // 3b. LĂN CHUỘT / VUỐT ĐỂ SANG THIÊN HÀ KẾ — chuyển ngay theo mỗi cú vuốt/lăn (không bắt đợi morph xong), đi vòng 05 ↔ 01
+    // ============================================================================
+    const GESTURE_GAP_MS = 180; // khoảng ngắt giữa 2 cú vuốt trackpad/chuột
+    const WHEEL_TRIGGER = 36;   // cộng dồn đủ 36px là kích hoạt ngay
+    let lastWheelAt = 0, wheelAcc = 0, wheelUsed = false, wPeak = 0, wPrev = 0, wTrough = Infinity, wDecay = 0, wRise = 0, lastTrigAt = 0;
+    let touchStart = null;
+
+    function stepGalaxy(dir) {
+      if (currentGalaxy === null) return; // đổi ngay lập tức dù đang biến hình dở
+      enterGalaxy((currentGalaxy + dir + 5) % 5, dir);
+    }
+    // Trong bảng chi tiết: lăn/vuốt chỉ để cuộn đọc chữ, KHÔNG bao giờ chuyển thiên hà (chốt 13/11)
+    function consoleAllows(el) {
+      return !el;
+    }
+
+    window.addEventListener('wheel', (e) => {
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1); // Firefox báo theo dòng
+      if (dy === 0) return; // bỏ qua nhịp rung ngang (deltaX) có deltaY = 0 để không làm tụt wTrough về 0
+      const now = performance.now(), dt = now - lastWheelAt;
+      const abs = Math.abs(dy);
+      const vel = abs * Math.min(1, 16 / Math.max(1, dt)); // chuẩn hoá theo frame 16ms để tránh vọt giả khi gộp frame 3D
+      // 1 cú vuốt = đúng 1 thiên hà. Mở khoá cú mới khi: ngắt tay > 180ms, đổi chiều,
+      // hoặc quán tính đã suy giảm sâu (>= 5 nhịp nhỏ) rồi vọt tăng liên tiếp >= 2 nhịp mạnh.
+      let fresh = dt > GESTURE_GAP_MS || (wheelAcc !== 0 && abs > 4 && Math.sign(dy) !== Math.sign(wheelAcc));
+      if (!fresh && wheelUsed) {
+        if (vel <= wPrev) {
+          wRise = 0;
+          if (vel <= 10 && vel < wPeak * 0.4) { wTrough = vel; wDecay++; }
+        } else if (wDecay >= 5) {
+          if (vel > wPrev + 2) wRise++;
+          if (now - lastTrigAt > 450 && wRise >= 2 && vel >= 18 && vel > wTrough * 3 + 10) fresh = true;
+        } else {
+          wPeak = Math.max(wPeak, vel);
+          wTrough = Infinity;
+          wDecay = 0;
+          wRise = 0;
+        }
+      }
+      if (fresh) { wheelAcc = 0; wheelUsed = false; wPeak = 0; wPrev = 0; wTrough = Infinity; wDecay = 0; wRise = 0; }
+      lastWheelAt = now;
+      wPrev = vel;
+      if (vel > wPeak) wPeak = vel;
+      if (currentGalaxy === null || wheelUsed) return;
+      if (!consoleAllows(e.target.closest('.interior-console'))) { wheelAcc = 0; return; }
+      wheelAcc += dy;
+      if (Math.abs(wheelAcc) < WHEEL_TRIGGER) return;
+      wheelUsed = true; // phần còn lại của cú vuốt (kể cả quán tính) bị bỏ qua
+      lastTrigAt = now;
+      stepGalaxy(Math.sign(wheelAcc));
+    }, { passive: true });
+
+    // Phím ↑ ↓ (và Page Up / Page Down)
+    window.addEventListener('keydown', (e) => {
+      if (currentGalaxy === null || e.repeat) return;
+      const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!dir) return;
+      const inConsole = document.activeElement && document.activeElement.closest && document.activeElement.closest('.interior-console');
+      if (!consoleAllows(inConsole)) return;
+      e.preventDefault();
+      stepGalaxy(dir);
+    });
+    document.getElementById('navPrevBtnDesktop').addEventListener('click', () => stepGalaxy(-1));
+    document.getElementById('navNextBtnDesktop').addEventListener('click', () => stepGalaxy(1));
+    document.getElementById('qtePrevBtn').addEventListener('click', () => stepGalaxy(-1));
+    document.getElementById('qteNextBtn').addEventListener('click', () => stepGalaxy(1));
+    document.getElementById('navPrevBtnMobile').addEventListener('click', () => stepGalaxy(-1));
+    document.getElementById('navNextBtnMobile').addEventListener('click', () => stepGalaxy(1));
+    gDots.forEach((dot) => dot.addEventListener('click', () => enterGalaxy(parseInt(dot.dataset.g, 10))));
+
+    window.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      touchStart = { x: t.clientX, y: t.clientY, el: e.target.closest('.interior-console') };
+    }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      if (!touchStart || currentGalaxy === null) return;
+      const t = e.changedTouches[0], dy = touchStart.y - t.clientY, dx = touchStart.x - t.clientX;
+      const el = touchStart.el;
+      touchStart = null;
+      if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.5) return; // phải là cú vuốt dọc rõ ràng
+      const dir = dy > 0 ? 1 : -1; // vuốt lên = thiên hà kế
+      if (consoleAllows(el)) stepGalaxy(dir);
+    }, { passive: true });
+
+    // Bind markers & quickbar buttons
+    markers.forEach((m) => {
+      m.addEventListener('click', () => enterGalaxy(parseInt(m.dataset.g, 10)));
+      m.addEventListener('mouseenter', () => { hoveredGalaxy = parseInt(m.dataset.g, 10); playClick(320); });
+      m.addEventListener('mouseleave', () => { hoveredGalaxy = null; });
+    });
+
+    qBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.g === 'overview') returnToUniverse();
+        else enterGalaxy(parseInt(btn.dataset.g, 10));
+      });
+    });
+
+    document.getElementById('backUniverseBtn').addEventListener('click', returnToUniverse);
+    document.getElementById('mobileBackBtn').addEventListener('click', returnToUniverse);
+    document.getElementById('homeLogoBtn').addEventListener('click', returnToUniverse);
+    document.getElementById('startExploreBtn').addEventListener('click', () => enterGalaxy(0));
+    document.getElementById('directContactBtn').addEventListener('click', () => {
+      const activeShow = currentGalaxy !== null ? GALAXY_DEFS[currentGalaxy] : GALAXY_DEFS[0];
+      openTicketFlow(activeShow);
+    });
+    const homeReturnBtn = document.getElementById('homeReturnBtn');
+    homeReturnBtn.addEventListener('click', () => {
+      homeReturnBtn.setAttribute('aria-checked', 'false');
+      setTimeout(() => {
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'THBL_PORTAL_ACTION', action: 'close' }, '*');
+        } else {
+          location.href = './index.html';
+        }
+      }, 120);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && currentGalaxy !== null) returnToUniverse();
+    });
+    function syncFromHash() {
+      const m = location.hash.match(/g=(\d)/);
+      if (m) enterGalaxy(Math.min(4, Math.max(0, +m[1])));
+    }
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+
+    // Drag to rotate universe (or rotate the active galaxy when inside!)
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.g-marker, .hud-top, .interior-console, .interior-left-hud, .back-universe-btn, .overview-start-btn, .qte-nav')) return;
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      if (performance.now() - lastMoveAt > 80) spinVX = spinVY = 0; // dừng tay rồi mới thả thì không văng
+    });
+
+    // Khi ở trong thiên hà: kéo chuột xoay cả hệ (hành tinh 3D + phụ kiện + bụi sao) quanh trục màn hình, có quán tính
+    const AXIS_X = new THREE.Vector3(1, 0, 0), AXIS_Y = new THREE.Vector3(0, 1, 0), IDENTITY_Q = new THREE.Quaternion();
+    const ONE_V = new THREE.Vector3(1, 1, 1);
+    let spinVX = 0, spinVY = 0, lastMoveAt = 0;
+    function spinActive(dx, dy) {
+      const t = systems[hostGalaxy].tilt;
+      t.rotateOnWorldAxis(AXIS_Y, dx);
+      t.rotateOnWorldAxis(AXIS_X, dy);
+    }
+
+    let hoverRayId = null;
+    function setPlanetHover(id) {
+      if (hoverRayId === id) return;
+      hoverRayId = id;
+      hoveredGalaxy = id;
+      markers.forEach((m) => {
+        m.classList.toggle('is-hovered', id !== null && parseInt(m.dataset.g, 10) === id);
+      });
+      canvas.style.cursor = id !== null && currentGalaxy === null ? 'pointer' : '';
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) {
+        if (currentGalaxy !== null || e.target.closest('.hud-top, .universe-prompt')) {
+          if (hoverRayId !== null) setPlanetHover(null);
+          return;
+        }
+        const markerEl = e.target.closest('.g-marker');
+        if (markerEl) {
+          setPlanetHover(parseInt(markerEl.dataset.g, 10));
+          return;
+        }
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects([...planetMeshes, ...galaxyMeshes]);
+        setPlanetHover(hits.length > 0 ? hits[0].object.userData.galaxyId : null);
+        return;
+      }
+      if (hoverRayId !== null) setPlanetHover(null);
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      if (currentGalaxy === null) {
+        universeRotY = Math.max(-0.5, Math.min(0.5, universeRotY + dx * 0.0045)); // giới hạn góc xoay để các thiên hà không chồng lên nhau
+        universeRotX = Math.max(-0.55, Math.min(0.55, universeRotX + dy * 0.0045));
+      } else {
+        spinVX = dx * 0.0065;
+        spinVY = dy * 0.0065;
+        lastMoveAt = performance.now();
+        spinActive(spinVX, spinVY);
+      }
+    });
+
+    // Also allow clicking directly on a 3D galaxy particle cloud via raycasting in Overview mode
+    const raycaster = new THREE.Raycaster();
+    raycaster.params.Points.threshold = 0.45;
+    const pointerNDC = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (currentGalaxy !== null) return;
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects([...galaxyMeshes, ...planetMeshes]);
+      if (hits.length > 0) {
+        enterGalaxy(hits[0].object.userData.galaxyId);
+      }
+    });
+
+    // ============================================================================
+    // 4. RENDER LOOP & 3D-TO-2D MARKER PROJECTION
+    // ============================================================================
+    const projVec = new THREE.Vector3();
+    const labelVec = new THREE.Vector3();
+    const LABEL_GAP = [1.35, 1.25, 1.5, 1.1, 1.55]; // khoảng hở dưới hành tinh (theo bán kính) cho nhãn
+    const cosmosBg = document.getElementById('cosmos-bg');
+
+    // Chạy mượt mà, nội suy độc lập tốc độ khung hình + Smart Frame Pacing (nhường GPU khi cuộn chữ & nghỉ sau 12s)
+    let lastFrame = performance.now();
+    let lastActivityAt = lastFrame;
+    let lastConsoleScrollAt = 0;
+    const markActivity = () => { lastActivityAt = performance.now(); };
+    ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'touchmove'].forEach((ev) => {
+      window.addEventListener(ev, markActivity, { passive: true });
+    });
+    consoleScroll.addEventListener('scroll', () => {
+      lastConsoleScrollAt = performance.now();
+      lastActivityAt = lastConsoleScrollAt;
+    }, { passive: true });
+
+    const OV_SCALE = 1.45;        // độ phóng hành tinh ở màn chính (toàn cảnh 5 thiên hà) trên máy tính
+    const OV_SCALE_MOBILE = 0.78; // điện thoại: hành tinh nhỏ gọn để 5 thiên hà không chồng lên nhau
+    const MOBILE_MQ = window.matchMedia('(max-width: 960px)'); // khớp đúng breakpoint CSS
+    let ovScale = OV_SCALE;
+    const viewOff = { x: 0, y: 0 };
+    // Máy yếu: đo nhanh trong 36 khung hình (~0.6s) và tự hạ cấp High -> Med -> Low
+    let perfFrames = 0, perfSum = 0, emergencyLowRes = false;
+    let depthDirty = true;
+    let lastLineHash = '';
+    const preloaderEl = document.getElementById('preloader');
+    function adaptQuality(dtSec, isThrottled) {
+      if (isThrottled || !preloaderEl.classList.contains('done') || document.hidden) return;
+      perfSum += dtSec;
+      if (++perfFrames < 36) return;
+      if (perfSum / perfFrames > 0.023) {
+        if (perfTier < 2) applyTier(perfTier + 1);
+        else if (!emergencyLowRes) {
+          emergencyLowRes = true;
+          renderer.setPixelRatio(0.8);
+          bgStars.visible = false;
+        }
+      }
+      perfFrames = 0;
+      perfSum = 0;
+    }
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      if (document.hidden) { lastFrame = now; return; }
+      const spinning = isDragging || Math.abs(spinVX) + Math.abs(spinVY) > 1e-4;
+      const busy3D = morph !== null || spinning ||
+        camera.position.distanceToSquared(camTargetPos) > 4e-4 ||
+        Math.abs(universeGroup.rotation.y - universeRotY) > 1e-3 ||
+        Math.abs(universeGroup.rotation.x - universeRotX) > 1e-3;
+      let minFrameMs = 0;
+      if (now - lastConsoleScrollAt < 220 && morph === null) minFrameMs = 33; // ~30 FPS lúc cuộn chữ
+      else if (!busy3D && (now - lastActivityAt > 12000)) minFrameMs = 66;     // ~15 FPS lúc nghỉ >12s
+      if (minFrameMs > 0 && (now - lastFrame) < minFrameMs) return;
+
+      const dtSec = Math.min(Math.max((now - lastFrame) * 0.001, 0.001), 0.05);
+      lastFrame = now;
+      adaptQuality(dtSec, minFrameMs > 0);
+      const fastEase = 1 - Math.exp(-14.5 * dtSec);  // bay camera cực nhanh & mượt (~0.25s tới đích)
+      const lookEase = 1 - Math.exp(-17.0 * dtSec);
+      const softEase = 1 - Math.exp(-9.0 * dtSec);
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const isMobile = MOBILE_MQ.matches;
+
+      // Spin each of the 5 galaxies around its local axis
+      const step60 = dtSec * 60;
+      galaxyMeshes.forEach((mesh, idx) => {
+        if (mesh.visible) mesh.rotation.y += (idx % 2 === 0 ? 0.0024 : -0.0021) * step60;
+      });
+      if (bgStars.visible) bgStars.rotation.y += 0.0003 * step60;
+
+      // Hành tinh 3D: tự quay, phụ kiện quay, shader chạy theo thời gian
+      const tSec = now * 0.001;
+      timedMats.forEach((m) => { m.uniforms.uTime.value = tSec; });
+      // Màn chính phóng to hành tinh (cả phụ kiện + icon) cho dễ nhìn; bay vào thì thu về cỡ gốc
+      ovScale += ((currentGalaxy === null ? (isMobile ? OV_SCALE_MOBILE : OV_SCALE) : 1) - ovScale) * fastEase;
+      systems.forEach((s, i) => {
+        s.group.scale.setScalar(ovScale);
+        s.planet.rotation.y += 0.0018 * step60;
+        if (i !== hostGalaxy) s.tilt.quaternion.slerp(IDENTITY_Q, softEase); // thiên hà không có camera tự trả về tư thế gốc
+        // Đang ở trong: chỉ hiện hành tinh đang xem (+ hành tinh cũ khi Venom đang phủ); ẩn hẳn 4 thiên hà ở xa
+        s.group.visible = currentGalaxy === null || i === currentGalaxy || (morph !== null && i === morph.from);
+        const other = hostGalaxy !== null && i !== hostGalaxy;
+        const gm = galaxyMeshes[i];
+        const pm = gm.material;
+        if (!other) gm.visible = true;
+        pm.opacity += ((other ? 0.0 : 0.75) - pm.opacity) * fastEase;
+        if (other && pm.opacity < 0.015) gm.visible = false;
+        // Sau Venom, hành tinh mới từ từ về đúng kích thước gốc của nó
+        if (!morph || i !== morph.to) s.planet.scale.lerp(ONE_V, softEase);
+        s.atm.scale.copy(s.planet.scale);
+      });
+
+      // ---- VENOM MORPH: mép lượn sóng bò qua hành tinh trong MORPH_MS ----
+      if (morph) {
+        const k = Math.min(1, (now - morph.t0) / morph.dur);
+        const e = 1 - Math.pow(1 - k, 2.2); // bắt đầu bò ngay, chậm dần khi gần phủ kín
+        const A = systems[morph.from], B = systems[morph.to];
+        systems[hostGalaxy].system.getWorldPosition(morphCenter);
+        [A, B].forEach((s) => {
+          const u = s.planet.material.uniforms;
+          u.uLevel.value = -1.25 + 2.55 * e;
+          u.uCenter.value.copy(morphCenter);
+        });
+        A.atm.material.uniforms.uStrength.value = 1 - e;
+        B.atm.material.uniforms.uStrength.value = e;
+        const kOut = Math.min(1, k / 0.6), kIn = Math.max(0, (k - 0.3) / 0.7);
+        A.acc.scale.setScalar(Math.max(0.001, 1 - kOut * kOut));                              // phụ kiện cũ co lại
+        const c1 = 1.70158, back = 1 + (c1 + 1) * Math.pow(kIn - 1, 3) + c1 * Math.pow(kIn - 1, 2);
+        B.acc.scale.setScalar(Math.max(0.001, back));                                         // phụ kiện mới bung nở
+        if (k >= 1) finishMorph();
+      }
+      lineMat.opacity += ((currentGalaxy === null && !isMobile ? 0.12 : 0) - lineMat.opacity) * fastEase;
+      constellationLines.visible = lineMat.opacity > 0.005;
+      spinners.forEach(([o, axis, speed]) => { o.rotation[axis] += speed * step60; });
+      bobbers.forEach(([sp, y], i) => { sp.position.y = y + Math.sin(tSec * 1.6 + i) * 0.03; });
+      updateDomiFlight(now, dtSec, isMobile);
+      if (currentGalaxy !== null && !isDragging && spinning) {
+        spinActive(spinVX, spinVY);
+        const decay = Math.pow(0.92, step60);
+        spinVX *= decay;
+        spinVY *= decay;
+      }
+
+      // Thích ứng toạ độ 5 thiên hà: Desktop dàn ngang, Mobile (portrait) xếp zích-zắc dọc
+      const targetPosList = isMobile ? POS_MOBILE : POS_DESKTOP;
+      let posDelta = 0;
+      systems.forEach((s, idx) => {
+        const p = s.system.position, tp = targetPosList[idx];
+        posDelta += Math.abs(p.x - tp.x) + Math.abs(p.y - tp.y) + Math.abs(p.z - tp.z);
+        if (posDelta > 1e-4) {
+          p.lerp(tp, fastEase);
+          artGroups[idx].position.copy(p);
+        }
+      });
+      if (posDelta > 1e-4 || !lastLineHash) {
+        const linePosAttr = lineGeo.attributes.position;
+        const linePairs = [[0,2], [1,2], [3,2], [4,2], [0,1], [3,4]];
+        let li = 0;
+        linePairs.forEach(([a, b]) => {
+          const pa = systems[a].system.position, pb = systems[b].system.position;
+          linePosAttr.setXYZ(li++, pa.x, pa.y, pa.z);
+          linePosAttr.setXYZ(li++, pb.x, pb.y, pb.z);
+        });
+        linePosAttr.needsUpdate = true;
+        lastLineHash = '1';
+      }
+
+      // Dịch khung hình: Desktop lệch trái nhường chỗ bảng chữ; Mobile đẩy lên nửa trên nhường chỗ khay kéo đáy
+      const inside = currentGalaxy !== null;
+      const wantX = inside && !isMobile ? vw / 2 - (vw - 38 - Math.min(760, vw - 76)) / 2 : 0;
+      const wantY = inside && !isMobile ? vh * 0.06 : 0;
+      viewOff.x += (wantX - viewOff.x) * fastEase;
+      viewOff.y += (wantY - viewOff.y) * fastEase;
+      if (Math.abs(viewOff.x) > 0.5 || Math.abs(viewOff.y) > 0.5) camera.setViewOffset(vw, vh, viewOff.x, viewOff.y, vw, vh);
+      else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+
+      // Art layers: tinh vân xoay chậm, tâm thiên hà "thở", ẩn hẳn 4 tinh vân ở xa khi đã vào trong
+      const t = tSec;
+      artGroups.forEach((g, gi) => {
+        const other = hostGalaxy !== null && gi !== hostGalaxy;
+        if (!other) g.visible = true;
+        if (!g.visible) return;
+        const focus = gi === hoveredGalaxy || gi === hostGalaxy ? 1 : 0;
+        const dim = other ? 0.0 : 1;
+        let maxOp = 0;
+        g.children.forEach((sp) => {
+          const u = sp.userData;
+          u.k = (u.k || 1) + ((1 + focus * 0.12) - (u.k || 1)) * fastEase;
+          const breathe = u.layer === 0 ? 1 + Math.sin(t * 0.6 + gi) * 0.04 : 1 + Math.sin(t * 1.2 + gi) * 0.012;
+          sp.scale.set(u.baseScale.x * u.k * breathe, u.baseScale.y * u.k * breathe, 1);
+          if (u.layer === 0) sp.material.rotation = t * 0.03 * (gi % 2 ? -1 : 1);
+          sp.material.opacity += (u.baseOp * dim * (isMobile ? 0.45 : 1) * (u.layer === 0 ? 1 + focus * 0.4 : 1) - sp.material.opacity) * fastEase;
+          if (sp.material.opacity > maxOp) maxOp = sp.material.opacity;
+        });
+        if (other && maxOp < 0.015) g.visible = false;
+      });
+
+      // Parallax nền vũ trụ theo góc xoay
+      const bgT = `translate3d(${(-universeGroup.rotation.y * 40).toFixed(1)}px, ${(universeGroup.rotation.x * 30).toFixed(1)}px, 0)`;
+      if (bgT !== cosmosBg._t) cosmosBg.style.transform = cosmosBg._t = bgT;
+
+      // Smoothly interpolate Universe group rotation
+      universeGroup.rotation.y += (universeRotY - universeGroup.rotation.y) * fastEase;
+      universeGroup.rotation.x += (universeRotX - universeGroup.rotation.x) * fastEase;
+
+      // Smooth & fast camera fly-to interpolation
+      camera.position.lerp(camTargetPos, fastEase);
+      currentLook.lerp(camTargetLook, lookEase);
+      camera.lookAt(currentLook);
+
+      // Sắp xếp theo độ sâu chỉ khi ở Overview và có dịch chuyển
+      if (depthDirty || busy3D || currentGalaxy === null) {
+        universeGroup.updateMatrixWorld();
+        const depthRank = artGroups
+          .map((g, i) => ({ i, d: g.getWorldPosition(projVec).distanceTo(camera.position) }))
+          .sort((a, b) => b.d - a.d); // xa -> gần
+        depthRank.forEach(({ i }, rank) => {
+          artGroups[i].children.forEach((sp) => { sp.renderOrder = rank * 10 + sp.userData.layer; });
+          galaxyMeshes[i].renderOrder = rank * 10 + 0.5;
+          systems[i].fx.forEach((o) => { o.renderOrder = rank * 10 + 0.7; });
+          const m = markers[i], z = 20 + rank;
+          if (m && m._z !== z) { m._z = z; m.style.zIndex = z; }
+        });
+        depthDirty = false;
+      }
+
+      // Project 3D galaxy centers onto 2D screen coordinates for the 5 HUD Markers
+      if (currentGalaxy === null) {
+        galaxyMeshes.forEach((mesh, idx) => {
+          // Đặt nhãn ngay dưới hành tinh 3D (cộng phần vành/vòm) để không che mất khối 3D
+          projVec.setFromMatrixPosition(mesh.matrixWorld);
+          labelVec.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-PLANETS[idx].r * LABEL_GAP[idx] * ovScale).add(projVec);
+          projVec.project(camera);
+          labelVec.project(camera);
+          const x = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-(labelVec.y * 0.5) + 0.5) * window.innerHeight;
+          const marker = markers[idx];
+          if (marker) {
+            const tr = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+            if (marker._tr !== tr) { marker._tr = tr; marker.style.translate = tr; }
+            marker._x = x; marker._y = y;
+          }
+        });
+        // Nhãn bị nhãn gần hơn che thì ẩn đi
+        markers.forEach((a) => {
+          const hidden = [...markers].some((b) => b !== a && b._z > a._z &&
+            Math.abs(a._x - b._x) < (isMobile ? 120 : 230) && Math.abs(a._y - b._y) < (isMobile ? 30 : 56));
+          if (a._hid !== hidden) {
+            a._hid = hidden;
+            a.style.opacity = hidden ? 0 : 1;
+            a.style.pointerEvents = hidden ? 'none' : 'auto';
+          }
+        });
+      }
+
+      // Điện thoại đang xem thông tin: màn hình thông tin che kín cảnh 3D -> khỏi vẽ (đỡ nóng máy, đỡ hao pin)
+      if (inside && isMobile && performance.now() - insideSince > 400) return;
+      renderer.render(scene, camera);
+      if (IS_PORTAL_EMBED && !window._portalReadySent) {
+        window._portalFrames = (window._portalFrames || 0) + 1;
+        if (window._portalFrames === 4) window._portalF4At = performance.now();
+        if (window._portalFrames >= 4 && (document.readyState === 'complete' || performance.now() - window._portalF4At > 450)) {
+          window._portalReadySent = true;
+          if (window.parent !== window) window.parent.postMessage('THIENHA_3D_READY', '*');
+        }
+      }
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
