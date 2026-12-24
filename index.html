@@ -1903,27 +1903,37 @@
         });
       }
 
+      function waitMs(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
       async function switchPortal(target3D, planetIdx = null) {
         if (busy || target3D === is3D) return;
         busy = true;
-        const rect = heroDuo.getBoundingClientRect();
+        const rect = toggle.getBoundingClientRect();
         const ox = rect.width ? rect.left + rect.width / 2 : window.innerWidth / 2;
         const oy = rect.height ? rect.top + rect.height / 2 : window.innerHeight / 2;
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         document.body.classList.add('portal-transitioning');
 
         if (target3D) {
+          // 1. Gạt công tắc ngay lập tức và ưu tiên đợi chạy hết animation trượt (380ms + nhịp nghỉ)
+          toggle.setAttribute('aria-checked', 'true');
+          const slideDonePromise = waitMs(reduceMotion ? 0 : 460);
+
+          // 2. Nạp ngầm Vũ trụ 3D song song phía sau clip-path 0px để không bị trễ thêm
           toggle.classList.add('loading');
           stage.style.clipPath = `circle(0px at ${ox}px ${oy}px)`;
           stage.style.webkitClipPath = `circle(0px at ${ox}px ${oy}px)`;
           stage.className = 'preloading';
           const readyPromise = wait3DReady(3500);
           const hash = planetIdx !== null && planetIdx !== undefined ? `#g=${planetIdx}` : '';
-          frame.src = `./universe.html?portal=1&v=20261223${hash}`;
-          await readyPromise;
+          frame.src = `./universe.html?portal=1&v=20261224${hash}`;
+
+          await Promise.all([slideDonePromise, readyPromise]);
           toggle.classList.remove('loading');
 
-          toggle.setAttribute('aria-checked', 'true');
+          // 3. Sau khi nút gạt đã trượt hết hành trình mới bắt đầu hiệu ứng chuyển màn hình
           if (!reduceMotion) {
             vCanvas.style.display = 'block';
             stage.className = 'clipping';

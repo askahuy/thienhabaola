@@ -3116,15 +3116,21 @@
       openTicketFlow(activeShow);
     });
     const homeReturnBtn = document.getElementById('homeReturnBtn');
+    let closingToHome = false;
     homeReturnBtn.addEventListener('click', () => {
+      if (closingToHome) return;
+      closingToHome = true;
       homeReturnBtn.setAttribute('aria-checked', 'false');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Đợi chạy trọn vẹn animation gạt 350ms + nhịp dừng ngắn rồi mới đóng cổng chuyển trang
       setTimeout(() => {
         if (window.parent !== window) {
           window.parent.postMessage({ type: 'THBL_PORTAL_ACTION', action: 'close' }, '*');
+          setTimeout(() => { closingToHome = false; }, 1400);
         } else {
           location.href = './index.html';
         }
-      }, 120);
+      }, reduceMotion ? 0 : 420);
     });
 
     window.addEventListener('keydown', (e) => {
