@@ -1574,7 +1574,7 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fffcf5, #dfd1b8);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
       z-index: 2;
     }
     .portal-return-switch[aria-checked="true"] .toggle-thumb {
@@ -3122,15 +3122,14 @@
       closingToHome = true;
       homeReturnBtn.setAttribute('aria-checked', 'false');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Đợi chạy trọn vẹn animation gạt 350ms + nhịp dừng ngắn rồi mới đóng cổng chuyển trang
       setTimeout(() => {
         if (window.parent !== window) {
           window.parent.postMessage({ type: 'THBL_PORTAL_ACTION', action: 'close' }, '*');
-          setTimeout(() => { closingToHome = false; }, 1400);
+          setTimeout(() => { closingToHome = false; }, 700);
         } else {
           location.href = './index.html';
         }
-      }, reduceMotion ? 0 : 420);
+      }, reduceMotion ? 0 : 80);
     });
 
     window.addEventListener('keydown', (e) => {
@@ -3280,7 +3279,14 @@
       perfFrames = 0;
       perfSum = 0;
     }
+    let portalPaused = false;
+    let portalRafRunning = false;
     function animate(now = performance.now()) {
+      if (portalPaused) {
+        portalRafRunning = false;
+        return;
+      }
+      portalRafRunning = true;
       requestAnimationFrame(animate);
       if (document.hidden) { lastFrame = now; return; }
       const spinning = isDragging || Math.abs(spinVX) + Math.abs(spinVY) > 1e-4;
@@ -3479,14 +3485,40 @@
       renderer.render(scene, camera);
       if (IS_PORTAL_EMBED && !window._portalReadySent) {
         window._portalFrames = (window._portalFrames || 0) + 1;
-        if (window._portalFrames === 4) window._portalF4At = performance.now();
-        if (window._portalFrames >= 4 && (document.readyState === 'complete' || performance.now() - window._portalF4At > 450)) {
+        if (window._portalFrames >= 2) {
           window._portalReadySent = true;
           if (window.parent !== window) window.parent.postMessage('THIENHA_3D_READY', '*');
+          if (!window._portalActivated) portalPaused = true;
         }
       }
     }
     animate();
+
+    if (IS_PORTAL_EMBED) {
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object' || e.data.type !== 'THBL_PORTAL_STATE') return;
+        if (e.data.active) {
+          window._portalActivated = true;
+          closingToHome = false;
+          homeReturnBtn.setAttribute('aria-checked', 'true');
+          if (e.data.planetIdx !== null && e.data.planetIdx !== undefined) {
+            enterGalaxy(Math.min(4, Math.max(0, e.data.planetIdx)));
+          } else if (currentGalaxy !== null) {
+            returnToUniverse();
+          }
+          if (portalPaused) {
+            portalPaused = false;
+            lastFrame = performance.now();
+            lastActivityAt = lastFrame;
+            if (!portalRafRunning) requestAnimationFrame(animate);
+          }
+        } else {
+          portalPaused = true;
+          closingToHome = false;
+          homeReturnBtn.setAttribute('aria-checked', 'true');
+        }
+      });
+    }
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;

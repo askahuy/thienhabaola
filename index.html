@@ -8,6 +8,8 @@
   <meta name="description" content="Thiên Hà Bao La — Chương trình giải trí tương tác 360° đầu tiên tại Việt Nam. Đặt vé các đêm nhạc đang mở bán, khám phá Merchandise và du hành Vũ trụ 3D cùng Domi." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -416,7 +418,7 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fffcf5, #dfd1b8);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
-      transition: transform 0.38s var(--ease), background 0.35s var(--ease);
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease);
       z-index: 2;
     }
     .hero-portal-switch:hover:not([aria-checked="true"]) .toggle-thumb {
@@ -435,7 +437,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+      transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
     }
     .hero-portal-switch .t-icon svg {
       width: 100%;
@@ -1023,13 +1025,21 @@
       background: transparent;
       display: none;
     }
-    #portalStage.preloading,
+    #portalStage.preloading {
+      display: block;
+      visibility: hidden;
+      pointer-events: none;
+      clip-path: circle(0px at 50% 50%);
+      -webkit-clip-path: circle(0px at 50% 50%);
+    }
     #portalStage.clipping {
       display: block;
+      visibility: visible;
       pointer-events: none;
     }
     #portalStage.open {
       display: block;
+      visibility: visible;
       pointer-events: auto;
       clip-path: none !important;
       -webkit-clip-path: none !important;
@@ -1642,6 +1652,12 @@
           }
         }
         rafId = requestAnimationFrame(render);
+        window._resumeHeroCanvas = () => {
+          if (heroVisible && !rafId && !document.hidden && !document.body.classList.contains('portal-active')) {
+            lastFrameTime = performance.now();
+            rafId = requestAnimationFrame(render);
+          }
+        };
       })();
 
       // 6. MOBILE MENU
@@ -1760,20 +1776,44 @@
       let is3D = false;
       let busy = false;
       let readyResolver = null;
+      let universeStarted = false;
+      let universeReady = false;
+      let readyPromise = null;
 
-      function wait3DReady(maxMs = 3500) {
-        return new Promise((resolve) => {
+      function preloadUniverse() {
+        if (universeStarted) return readyPromise;
+        universeStarted = true;
+        readyPromise = new Promise((resolve) => {
           let settled = false;
           const done = () => {
             if (settled) return;
             settled = true;
+            universeReady = true;
             readyResolver = null;
             resolve();
           };
           readyResolver = done;
-          setTimeout(done, maxMs);
+          setTimeout(done, 3500);
         });
+        stage.className = 'preloading';
+        frame.src = './universe.html?portal=1&v=20261224';
+        return readyPromise;
       }
+
+      function schedulePreload() {
+        if (universeStarted) return;
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(() => preloadUniverse(), { timeout: 350 });
+        } else {
+          setTimeout(preloadUniverse, 150);
+        }
+      }
+      if (document.readyState === 'complete') schedulePreload();
+      else window.addEventListener('load', schedulePreload, { once: true });
+
+      toggle.addEventListener('pointerenter', preloadUniverse, { passive: true, once: true });
+      toggle.addEventListener('focus', preloadUniverse, { passive: true, once: true });
+      document.getElementById('exploreUniverseBtn').addEventListener('pointerenter', preloadUniverse, { passive: true, once: true });
 
       const F2 = 0.5 * (Math.sqrt(3) - 1);
       const G2 = (3 - Math.sqrt(3)) / 6;
@@ -1887,8 +1927,8 @@
           const t0 = performance.now();
           function step(now) {
             const p = Math.min(1, (now - t0) / durMs);
-            const e = 1 - Math.pow(1 - p, 1.35);
-            const ampScale = 1 - Math.pow(p, 3.2);
+            const e = 1 - Math.pow(1 - p, 2.2);
+            const ampScale = 1 - Math.pow(p, 2.6);
             const pts = buildOrganicPoints(ox, oy, e * maxR, now * 0.001, ampScale);
             const blobD = pointsToSmoothSvgPath(pts);
             const clipVal = invert ? `path(evenodd, "M0,0 H${w} V${h} H0 Z ${blobD}")` : `path("${blobD}")`;
@@ -1917,28 +1957,34 @@
         document.body.classList.add('portal-transitioning');
 
         if (target3D) {
-          // 1. Gạt công tắc ngay lập tức và ưu tiên đợi chạy hết animation trượt (380ms + nhịp nghỉ)
+          // 1. Gạt công tắc ngay lập tức
           toggle.setAttribute('aria-checked', 'true');
-          const slideDonePromise = waitMs(reduceMotion ? 0 : 460);
 
-          // 2. Nạp ngầm Vũ trụ 3D song song phía sau clip-path 0px để không bị trễ thêm
-          toggle.classList.add('loading');
-          stage.style.clipPath = `circle(0px at ${ox}px ${oy}px)`;
-          stage.style.webkitClipPath = `circle(0px at ${ox}px ${oy}px)`;
-          stage.className = 'preloading';
-          const readyPromise = wait3DReady(3500);
-          const hash = planetIdx !== null && planetIdx !== undefined ? `#g=${planetIdx}` : '';
-          frame.src = `./universe.html?portal=1&v=20261224${hash}`;
+          // 2. Đảm bảo Vũ trụ 3D đã sẵn sàng (gần như tức thì vì đã preload ngầm)
+          const pReady = preloadUniverse();
+          if (!universeReady) {
+            toggle.classList.add('loading');
+            await pReady;
+            toggle.classList.remove('loading');
+          }
 
-          await Promise.all([slideDonePromise, readyPromise]);
-          toggle.classList.remove('loading');
+          // Đánh thức vòng render 3D và nhảy tới hành tinh (nếu có) ngay lập tức
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({
+              type: 'THBL_PORTAL_STATE',
+              active: true,
+              planetIdx: planetIdx !== null && planetIdx !== undefined ? planetIdx : null
+            }, '*');
+          }
 
-          // 3. Sau khi nút gạt đã trượt hết hành trình mới bắt đầu hiệu ứng chuyển màn hình
+          // 3. Mở cổng Venom ngay lập tức, mượt và dứt khoát
           if (!reduceMotion) {
             vCanvas.style.display = 'block';
+            stage.style.clipPath = `circle(0px at ${ox}px ${oy}px)`;
+            stage.style.webkitClipPath = `circle(0px at ${ox}px ${oy}px)`;
             stage.className = 'clipping';
             await animVenomReveal({
-              ox, oy, durMs: 1450, invert: false,
+              ox, oy, durMs: 650, invert: false,
               neonColor: '#e0fbff', haloColor: 'rgba(199, 125, 255, 0.72)'
             });
           }
@@ -1953,15 +1999,19 @@
             vCanvas.style.display = 'block';
             stage.className = 'clipping';
             await animVenomReveal({
-              ox, oy, durMs: 1200, invert: true,
+              ox, oy, durMs: 520, invert: true,
               neonColor: '#f7e5c2', haloColor: 'rgba(217, 182, 126, 0.7)'
             });
           }
-          stage.className = '';
+          // Giữ iframe ấm ở chế độ tạm dừng (0% GPU/CPU) để lần gạt sau mở tức thì
           stage.style.clipPath = '';
           stage.style.webkitClipPath = '';
-          frame.src = 'about:blank';
+          stage.className = 'preloading';
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'THBL_PORTAL_STATE', active: false }, '*');
+          }
           document.body.classList.remove('portal-active');
+          if (window._resumeHeroCanvas) window._resumeHeroCanvas();
           is3D = false;
         }
 
@@ -1971,9 +2021,12 @@
       }
 
       window.addEventListener('message', (e) => {
-        if (e.data === 'THIENHA_3D_READY' && readyResolver) {
-          readyResolver();
-          readyResolver = null;
+        if (e.data === 'THIENHA_3D_READY') {
+          universeReady = true;
+          if (readyResolver) {
+            readyResolver();
+            readyResolver = null;
+          }
           return;
         }
         if (e.data === 'THIENHA_CLOSE_PORTAL') {
