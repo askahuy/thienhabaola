@@ -1574,7 +1574,7 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fffcf5, #dfd1b8);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
       z-index: 2;
     }
     .portal-return-switch[aria-checked="true"] .toggle-thumb {
@@ -3122,14 +3122,15 @@
       closingToHome = true;
       homeReturnBtn.setAttribute('aria-checked', 'false');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Đợi chạy trọn vẹn hành trình gạt 350ms rồi mới đóng cổng chuyển trang
       setTimeout(() => {
         if (window.parent !== window) {
           window.parent.postMessage({ type: 'THBL_PORTAL_ACTION', action: 'close' }, '*');
-          setTimeout(() => { closingToHome = false; }, 700);
+          setTimeout(() => { closingToHome = false; }, 1400);
         } else {
           location.href = './index.html';
         }
-      }, reduceMotion ? 0 : 80);
+      }, reduceMotion ? 0 : 380);
     });
 
     window.addEventListener('keydown', (e) => {

@@ -418,7 +418,7 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fffcf5, #dfd1b8);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
-      transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+      transition: transform 0.38s var(--ease), background 0.35s var(--ease);
       z-index: 2;
     }
     .hero-portal-switch:hover:not([aria-checked="true"]) .toggle-thumb {
@@ -437,7 +437,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
     }
     .hero-portal-switch .t-icon svg {
       width: 100%;
@@ -1927,8 +1927,8 @@
           const t0 = performance.now();
           function step(now) {
             const p = Math.min(1, (now - t0) / durMs);
-            const e = 1 - Math.pow(1 - p, 2.2);
-            const ampScale = 1 - Math.pow(p, 2.6);
+            const e = 1 - Math.pow(1 - p, 1.35);
+            const ampScale = 1 - Math.pow(p, 3.2);
             const pts = buildOrganicPoints(ox, oy, e * maxR, now * 0.001, ampScale);
             const blobD = pointsToSmoothSvgPath(pts);
             const clipVal = invert ? `path(evenodd, "M0,0 H${w} V${h} H0 Z ${blobD}")` : `path("${blobD}")`;
@@ -1957,16 +1957,15 @@
         document.body.classList.add('portal-transitioning');
 
         if (target3D) {
-          // 1. Gạt công tắc ngay lập tức
+          // 1. Gạt công tắc ngay lập tức và đợi chạy hết hành trình trượt (380ms + 20ms nhịp nghỉ)
           toggle.setAttribute('aria-checked', 'true');
+          const slideDonePromise = waitMs(reduceMotion ? 0 : 400);
 
           // 2. Đảm bảo Vũ trụ 3D đã sẵn sàng (gần như tức thì vì đã preload ngầm)
           const pReady = preloadUniverse();
-          if (!universeReady) {
-            toggle.classList.add('loading');
-            await pReady;
-            toggle.classList.remove('loading');
-          }
+          if (!universeReady) toggle.classList.add('loading');
+          await Promise.all([slideDonePromise, pReady]);
+          toggle.classList.remove('loading');
 
           // Đánh thức vòng render 3D và nhảy tới hành tinh (nếu có) ngay lập tức
           if (frame.contentWindow) {
@@ -1977,14 +1976,14 @@
             }, '*');
           }
 
-          // 3. Mở cổng Venom ngay lập tức, mượt và dứt khoát
+          // 3. Sau khi gạt hết hành trình mới toả ra từ từ, mượt mà
           if (!reduceMotion) {
             vCanvas.style.display = 'block';
             stage.style.clipPath = `circle(0px at ${ox}px ${oy}px)`;
             stage.style.webkitClipPath = `circle(0px at ${ox}px ${oy}px)`;
             stage.className = 'clipping';
             await animVenomReveal({
-              ox, oy, durMs: 650, invert: false,
+              ox, oy, durMs: 1450, invert: false,
               neonColor: '#e0fbff', haloColor: 'rgba(199, 125, 255, 0.72)'
             });
           }
@@ -1999,7 +1998,7 @@
             vCanvas.style.display = 'block';
             stage.className = 'clipping';
             await animVenomReveal({
-              ox, oy, durMs: 520, invert: true,
+              ox, oy, durMs: 1200, invert: true,
               neonColor: '#f7e5c2', haloColor: 'rgba(217, 182, 126, 0.7)'
             });
           }
